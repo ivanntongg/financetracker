@@ -6,7 +6,17 @@ It is a single static `index.html` with no build step.
 
 ## Data
 
-On the web, data is saved in this browser only (localStorage). Nothing is sent to a server, and no personal data is stored in this repo. Use **Settings > Backup** to copy the data and paste it into another device or browser.
+Data is saved in the browser first (localStorage), so the app works offline. Signing in with Google under **Settings > Account** also keeps a copy in Firebase, which each person can read and write only for themselves. If two devices change at the same time, the app asks which version to keep. No personal data is stored in this repo.
+
+`fb.js` is the bundled Firebase Auth and Firestore Lite SDK. The Firebase config in `index.html` is a public identifier, not a secret: access is controlled by these Firestore rules:
+
+```
+match /users/{uid}/{rest=**} {
+  allow read, write: if request.auth != null && request.auth.uid == uid;
+}
+```
+
+Use **Settings > Backup** to copy the data by hand.
 
 ## Install as an app
 

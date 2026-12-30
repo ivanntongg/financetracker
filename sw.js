@@ -1,5 +1,5 @@
 // InuJar service worker: the app opens offline, and updates arrive on the next launch.
-const CACHE = 'inujar-v12';
+const CACHE = 'inujar-v13';
 const SHELL = ['/', '/index.html', '/manifest.webmanifest', '/icons/icon-32.png', '/icons/icon-96.png', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
@@ -16,12 +16,12 @@ self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
-  if (url.pathname === '/version.json') return; // always ask the network
+  if (url.pathname === '/version.json' || url.pathname.startsWith('/__/')) return; // always ask the network
 
   // The page itself: network first, so a new version shows up; cache when offline.
   if (req.mode === 'navigate') {
     e.respondWith(fetch(req)
-      .then(res => { const copy = res.clone(); caches.open(CACHE).then(c => c.put('/index.html', copy)); return res; })
+      .then(res => { if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put('/index.html', copy)); } return res; })
       .catch(() => caches.match('/index.html')));
     return;
   }
