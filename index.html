@@ -196,6 +196,13 @@ textarea{resize:none!important}
 .ge summary{display:grid;grid-template-columns:minmax(0,1fr) 10px;gap:12px;align-items:center;min-height:64px;padding:8px 4px 8px 0;cursor:pointer;list-style:none}.ge summary::-webkit-details-marker{display:none}.ge summary::after{content:"";width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg);transition:transform .15s}.ge[open] summary::after{transform:translateY(2px) rotate(-135deg)}
 .ge .sgn small{color:var(--mute);opacity:1;font-weight:600;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}.ge .sgn em{font-style:normal;font-size:12px;font-weight:700;background:#111;color:#fff;border-radius:99px;padding:2px 10px}.ge .grow{border:0;padding:0 0 16px}
 .gph{font-size:16px;margin:12px 0 0!important;letter-spacing:0}.gp{grid-column:1/3}.gpc{grid-column:1/3;justify-self:start;background:var(--fill)!important;color:var(--ink)!important}
+@media(max-width:350px){.hrow .btn{padding-left:16px;padding-right:16px;font-size:14px}}.dots{flex:none;display:grid;place-items:center;width:44px;height:44px;margin:-12px -12px -12px -6px;border:0;background:none;color:inherit;border-radius:50%;cursor:pointer;opacity:.75}.dots:active{opacity:.4}.wide .th h2{flex:1}.tile:not(.wide) .th{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 0;align-items:center}.tile:not(.wide) .pill{grid-column:1/-1;justify-self:start;order:-1}
+.mj{margin-top:20px}.mjh{display:flex;align-items:center;gap:12px;padding-bottom:8px;font-size:14px}.mjh b{flex:1;font-weight:700}.mjh i,.mcn i{flex:none;width:14px;height:14px;border-radius:5px;background:var(--c)}.mjh .num{color:var(--mute);font-weight:600}
+.ma{display:grid;grid-template-columns:minmax(0,1fr) auto 20px;gap:8px;align-items:center;width:100%;min-height:60px;padding:8px 8px 8px 26px;border:0;border-top:1.5px solid var(--rule);background:none;text-align:left;cursor:pointer;font-size:16px;font-weight:600}.ma b{display:block;font-weight:700;overflow-wrap:anywhere}.ma small{display:block;font-size:12px;color:var(--mute);font-weight:500}.ma svg{color:var(--mute)}.ma:active,.mcn:active{opacity:.6}
+.mc{display:flex;align-items:center;gap:4px;margin-top:8px;padding:4px;border-radius:18px;background:var(--panel);transition:transform .2s cubic-bezier(.22,1,.36,1)}.mc.drg{position:relative;z-index:2;transition:none;box-shadow:0 10px 30px rgb(0 0 0/.25)}.mc.off .mcn{opacity:.5}
+.hd{flex:none;display:grid;place-items:center;width:44px;height:48px;border:0;background:none;color:var(--mute);cursor:grab;touch-action:none;border-radius:14px}.mcn{flex:1;min-width:0;display:flex;align-items:center;gap:12px;min-height:48px;border:0;background:none;text-align:left;font-size:16px;font-weight:700;padding:0;cursor:pointer}.sx .mcn{padding-left:16px;cursor:default}.mcn span{overflow-wrap:anywhere}.ey{background:none}.off .ey{color:var(--mute)}
+.sw{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.sw button{display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:14px;background:var(--c);color:#111;cursor:pointer}.sw svg{visibility:hidden}.sw [aria-pressed=true]{box-shadow:0 0 0 2px var(--bg),0 0 0 4.500px var(--ink)}.sw [aria-pressed=true] svg{visibility:visible}
+.sl{margin:16px 0 0;font-size:14px;color:var(--mute);font-weight:600}.cshow{display:flex;align-items:center;gap:4px;margin-top:16px;font-size:16px;font-weight:600;cursor:pointer}
 .lock{overflow:hidden}.app-mode,.app-mode body{touch-action:pan-x pan-y}
 .loan summary{display:flex;align-items:center;justify-content:space-between;min-height:44px}.loan summary::-webkit-details-marker{display:none}.loan summary::after{content:"";width:9px;height:9px;margin-right:4px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .15s}.loan details[open] summary::after{transform:rotate(-135deg)}
 </style>
@@ -268,7 +275,14 @@ function insights(){
   return out.sort((a,b)=>(b[0]==='warn')-(a[0]==='warn'));
 }
 
-const colOf=id=>{const b=S&&bk(id),k=b&&b.group?b.group.toLowerCase():id;return (b&&b.group?0:BC[id])||XC[Math.abs([...k].reduce((h,c)=>h*31+c.charCodeAt(0)|0,0))%3]};
+/* Home layout lives with the data, so it syncs: order, hidden, full width and colour per card. A card is a goal id, or g:name for a group. */
+const keyOf=b=>b.group?'g:'+b.group.toLowerCase():b.id,PAL=['#8ef0a6','#6fb7ff','#ff6b3d','#f7d84a','#ffb4d1','#c9b6ff','#9be7e0','#d9f56b','#e2dfd6'];
+const colOf=id=>{const b=S&&bk(id),k=b?keyOf(b):id,own=S&&S.home&&S.home.color&&S.home.color[k];if(own)return own;const h=b&&b.group?b.group.toLowerCase():id;return (b&&b.group?0:BC[id])||XC[Math.abs([...h].reduce((h,c)=>h*31+c.charCodeAt(0)|0,0))%3]};
+function homeCards(){
+  const core=['house','ef','travel','long'],solo=S.buckets.filter(b=>!b.group),L=[...core.map(id=>solo.find(b=>b.id===id)).filter(Boolean).map(b=>({b})),...groups().map(g=>({g})),...solo.filter(b=>!core.includes(b.id)).map(b=>({b}))],H=S.home||{},o=H.order||[];
+  return L.map((u,i)=>{const key=u.g?'g:'+u.g.id:u.b.id,at=o.indexOf(key);return{...u,key,name:u.g?u.g.name:u.b.name,first:u.g?u.g.items[0]:u.b,at:at<0?1e3+i:at,hide:(H.hide||[]).includes(key),w:u.g?true:(H.wide||{})[key]??(key==='house'||key==='long')}}).sort((a,b)=>a.at-b.at);
+}
+const setHome=(fn,msg)=>commit(s=>{const h=s.home=s.home||{};h.order=h.order||[];h.hide=h.hide||[];h.wide=h.wide||{};h.color=h.color||{};fn(h,s)},msg),shows=k=>!((S.home&&S.home.hide)||[]).includes(k);
 const canGroup=b=>!['ef','house','long'].includes(b.id),jarName=b=>b.group?b.group+' · '+b.name:b.name;
 const groups=()=>{const m=new Map();for(const b of S.buckets)if(b.group){const k=b.group.toLowerCase();if(!m.has(k))m.set(k,{name:b.group,id:k,items:[]});m.get(k).items.push(b)}return [...m.values()]};
 function status(b,p){
@@ -282,10 +296,11 @@ const leftAmt=p=>p.done?'Complete':rm(p.rem,p.rem<1?2:0)+' left';
 let leftMode='pct';try{leftMode=localStorage.getItem('inujar-left')==='amt'?'amt':'pct'}catch(e){}
 function paintLeft(){for(const q of document.querySelectorAll('[data-lv]'))q.textContent=q.dataset[leftMode];for(const m of document.querySelectorAll('[data-left]')){const t=m.dataset[leftMode];m.querySelector('b').textContent=t;m.setAttribute('aria-label',m.disabled?t:t+(leftMode==='pct'?'. Show amount':'. Show percent'))}}
 const canShut=b=>b.id!=='long'&&b.id!=='ef',ripe=(b,p)=>canShut(b)&&!!p&&(p.done||p.left!=null&&p.left<=0);
+const dots=(k,n)=>`<button type="button" class="dots" data-card="${esc(k)}" aria-label="Edit ${esc(n)} card"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="19" cy="12" r="2.2"/></svg></button>`;
 function tile(b,wide){
   const t=bTotal(b.id),p=pace(b),pct=b.target?Math.min(100,t/b.target*100):0,[sc,st]=status(b,p);
   const sub=b.target?(p.done?`Target ${rm(b.target,0)} reached`:`of ${rm(b.target,0)}${p.eta?` · ${p.eta}`:''}`):b.id==='long'?'Not in liquid savings':'No target yet';
-  return `<section class="tile${wide?' wide':''}" style="--c:${colOf(b.id)}"><div class="th"><h2>${esc(b.name)}</h2>${st?`<span class="pill ${sc}">${esc(st)}</span>`:''}</div>
+  return `<section class="tile${wide?' wide':''}" style="--c:${colOf(b.id)}"><div class="th"><h2>${esc(b.name)}</h2>${st?`<span class="pill ${sc}">${esc(st)}</span>`:''}${dots(b.id,b.name)}</div>
   <p class="fig num">${rm(t,0)}</p><p class="sub">${esc(sub)}</p>${b.target?`<button type="button" class="mt" data-left data-pct="${esc(leftPct(b,t,p))}" data-amt="${esc(leftAmt(p))}" ${p.done?'disabled':''}><span class="meter"><i style="width:${pct}%"></i></span><span class="ml"><b class="num"></b>${p.done?'':SWAP}</span></button>`:'<div style="height:10px"></div>'}${jarRows(b,p)}</section>`;
 }
 const PLUS='<svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" aria-hidden="true"><path d="M10 3.5v13M3.5 10h13"/></svg>',openSub=new Set();
@@ -293,7 +308,7 @@ const PLUS='<svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="
 function groupTile(g){
   const L=g.items.map(b=>({b,p:pace(b),t:bTotal(b.id)})),t=r2(L.reduce((s,x)=>s+x.t,0)),target=r2(L.reduce((s,x)=>s+num(x.b.target),0)),rem=r2(L.reduce((s,x)=>s+(x.p?x.p.rem:0),0)),done=target>0&&rem<=0&&L.every(x=>x.p),P={done,rem};
   const gap=r2(L.reduce((s,{p})=>s+(p&&!p.done&&p.left>0?Math.max(0,p.rem-p.m*p.left):0),0)),bad=L.some(({b,p})=>status(b,p)[0]==='behind'),pill=!target?'':done?'<span class="pill done">Done</span>':gap>1?`<span class="pill behind">Behind ${rm(gap,0)}</span>`:bad?'<span class="pill behind">No plan</span>':'<span class="pill">On track</span>';
-  return `<section class="tile wide" style="--c:${colOf(g.items[0].id)}"><div class="th"><h2>${esc(g.name)}</h2>${pill}</div><p class="fig num">${rm(t,0)}</p><p class="sub">${target?`of ${rm(target,0)} · `:''}${L.length} ${L.length>1?'goals':'goal'}</p>
+  return `<section class="tile wide" style="--c:${colOf(g.items[0].id)}"><div class="th"><h2>${esc(g.name)}</h2>${pill}${dots('g:'+g.id,g.name)}</div><p class="fig num">${rm(t,0)}</p><p class="sub">${target?`of ${rm(target,0)} · `:''}${L.length} ${L.length>1?'goals':'goal'}</p>
   ${target?`<button type="button" class="mt" data-left data-pct="${esc(leftPct({target},t,P))}" data-amt="${esc(leftAmt(P))}" ${done?'disabled':''}><span class="meter"><i style="width:${Math.max(0,Math.min(100,(target-rem)/target*100))}%"></i></span><span class="ml"><b class="num"></b>${done?'':SWAP}</span></button>`:'<div style="height:10px"></div>'}
   ${L.map(({b,p,t})=>`<details class="sg" data-sg="${esc(b.id)}"${openSub.has(b.id)?' open':''}><summary><span class="sgn"><b>${esc(b.name)}</b><small>${rm(t,0)}${b.target?` of ${rm(b.target,0)}`:''}${p&&p.due&&!p.done?` · ${esc(p.due)}`:''}</small></span>${b.target?`<span class="num sgl" data-lv data-pct="${esc(leftPct(b,t,p))}" data-amt="${esc(leftAmt(p))}"></span>`:''}<span class="meter"><i style="width:${b.target?Math.min(100,t/b.target*100):0}%"></i></span></summary>${jarRows(b,p)}</details>`).join('')}
   <button type="button" class="acc addb" data-addg="${esc(g.name)}"><span>Add to ${esc(g.name)}</span>${PLUS}</button></section>`;
@@ -310,20 +325,19 @@ function renderHome(){
   const top=hg>1?`House fund is <mark>${rm(hg,0)} short</mark> of ${rm(hb.target,0)} by ${esc(hp.due)}.`:(ins[0]?esc(ins[0][1]).replace(/RM[\d,]+(\.\d+)?/,m=>`<mark>${m}</mark>`):'');
   const fresh=mode==='local'&&!S.accounts.some(x=>num(x.bal));
   const todo=ins.slice(hg>1?0:1,4).map(([l,t])=>{const x=esc(t),i=x.indexOf('. ');return `<p class="${l}">${i>0?`<b>${x.slice(0,i+1)}</b>${x.slice(i+1)}`:`<b>${x}</b>`}</p>`}).join('');
-  const order=['house','ef','travel','long'],list=order.map(bk).filter(Boolean).concat(S.buckets.filter(b=>!order.includes(b.id)));
-  const U=[],solo=list.filter(b=>!b.group);for(const b of solo.filter(b=>order.includes(b.id)))U.push({b,w:b.id==='house'||b.id==='long'});for(const g of groups())U.push({g,w:true});for(const b of solo.filter(b=>!order.includes(b.id)))U.push({b,w:false});
+  const U=homeCards().filter(u=>!u.hide);
   let run=0;U.forEach((u,i)=>{if(u.w){run=0;return}run++;if(run%2&&(!U[i+1]||U[i+1].w))u.w=true});
   const tiles=U.map(u=>u.g?groupTile(u.g):tile(u.b,u.w)).join('');
-  const bl=banks(),byBank=bl.length?`<h2 class="sec">By bank</h2><div class="loan bb">${bl.map(g=>`<details><summary><span>${esc(g.name)}<small>${g.accs.length} ${g.accs.length>1?'pockets':'pocket'}</small></span><b class="num">${rm(g.total)}</b></summary>${g.accs.map(a=>`<button type="button" class="acc" data-acct="${esc(a.id)}"><span>${esc(a.name)}</span><span class="num">${rm(num(a.bal))}</span></button>`).join('')}</details>`).join('')}</div>`:'';
+  const bl=banks(),byBank=bl.length&&shows('s:bank')?`<h2 class="sec">By bank</h2><div class="loan bb">${bl.map(g=>`<details><summary><span>${esc(g.name)}<small>${g.accs.length} ${g.accs.length>1?'pockets':'pocket'}</small></span><b class="num">${rm(g.total)}</b></summary>${g.accs.map(a=>`<button type="button" class="acc" data-acct="${esc(a.id)}"><span>${esc(a.name)}</span><span class="num">${rm(num(a.bal))}</span></button>`).join('')}</details>`).join('')}</div>`:'';
   const L=S.loan,h=L?num(L.inst)+num(L.maint):0;
-  const loan=L?`<h2 class="sec">Home loan</h2><div class="loan"><p class="sub">${esc(L.unit)} · ${esc(L.status||'')}</p><p class="fig num">${rm(h,0)}<span style="font-size:20px">/mo</span></p><p class="sub">Once fully disbursed · ${S.plan.net?(h/S.plan.net*100).toFixed(0):0}% of take-home pay</p>
+  const loan=L&&shows('s:loan')?`<h2 class="sec">Home loan</h2><div class="loan"><p class="sub">${esc(L.unit)} · ${esc(L.status||'')}</p><p class="fig num">${rm(h,0)}<span style="font-size:20px">/mo</span></p><p class="sub">Once fully disbursed · ${S.plan.net?(h/S.plan.net*100).toFixed(0):0}% of take-home pay</p>
     <details><summary>Loan details</summary><div class="kv"><div><small>Bank</small><b>${esc(L.bank)}</b></div><div><small>Rate</small><b>${esc(L.rate)}% · ${esc(L.years)} yrs</b></div>
     <div><small>Loan</small><b class="num">${rm(num(L.principal),0)}</b></div><div><small>MRTA</small><b class="num">${rm(num(L.mrta),0)}</b></div>
     <div><small>Instalment</small><b class="num">${rm(num(L.inst),0)}</b></div><div><small>Maintenance</small><b class="num">${rm(num(L.maint))}</b></div></div></details></div>`:'';
   el.innerHTML=`<section class="hero"><p class="k">Liquid savings</p><h1 class="num">${rm(tot,0)}</h1><p class="verdict">${fresh?'Moving in? Open <mark>Settings</mark> at the top to sign in or restore your data.':top}</p>
     <div class="bar">${bs.map(b=>`<i style="width:${tot?bTotal(b.id)/tot*100:0}%;background:${colOf(b.id)}"></i>`).join('')}</div>
-    <div class="hrow"><button class="btn" id="checkin">Monthly check-in</button></div></section>
-    <div class="tiles">${tiles}</div>${byBank}${todo?`<h2 class="sec">Do next</h2><div class="todo">${todo}</div>`:''}${loan}`;
+    <div class="hrow"><button class="btn" id="checkin">Monthly check-in</button><button class="btn" id="manage">Manage</button></div></section>
+    <div class="tiles">${tiles||'<p class="empty" style="grid-column:1/-1;padding:32px 0">Every card is hidden. Tap Manage to bring one back.</p>'}</div>${byBank}${todo&&shows('s:next')?`<h2 class="sec">Do next</h2><div class="todo">${todo}</div>`:''}${loan}`;
   paintLeft();
 }
 
@@ -443,7 +457,7 @@ function renderLog(){
   el.innerHTML=`<div class="vh"><h1>History</h1><p>Every balance change, newest first.</p></div>${h||'<p class="empty">Nothing logged yet.</p>'}`;
 }
 
-function render(){$('#asof').textContent=S?'As of '+parseD(S.asOf||today()).toLocaleDateString('en-MY',{day:'numeric',month:'short'}):'';renderHome();if(!planDirty)renderPlan();renderLog()}
+function render(){if($('#mg'))setTimeout(paintManage);$('#asof').textContent=S?'As of '+parseD(S.asOf||today()).toLocaleDateString('en-MY',{day:'numeric',month:'short'}):'';renderHome();if(!planDirty)renderPlan();renderLog()}
 
 function setSync(t,c){const s=$('#sync');s.textContent=t;s.className=c||''}
 function persist(){
@@ -460,27 +474,27 @@ $('#undo').addEventListener('click',()=>{if(!prev)return;S=prev;prev=null;render
 
 function sheet(html,onSave){hush();$('#sheet').innerHTML=html+`<p class="err" id="err"></p><div class="btns"><button class="btn" id="s-x">Cancel</button><button class="btn pri" id="s-ok">Save</button></div>`;$('#scrim').classList.add('on');enhance($('#sheet'));
   $('#s-x').onclick=close;$('#s-ok').onclick=()=>{const e=onSave();if(e){$('#err').textContent=e;return}close()};const f=$('#sheet input:not([type=checkbox]):not([type=hidden])');if(f&&matchMedia('(hover:hover)').matches)f.focus({preventScroll:true})}
-let onClose=null;function close(){$('#scrim').classList.remove('on');const f=onClose;onClose=null;if(f)f()}
-$('#scrim').addEventListener('click',e=>{if(e.target.id==='scrim')close()});
+let onClose=null,backTo=null;function close(){if(backTo){const f=backTo;backTo=null;return f()}$('#scrim').classList.remove('on');const f=onClose;onClose=null;if(f)f()}
+$('#scrim').addEventListener('click',e=>{if(e.target.id==='scrim'){backTo=null;close()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#pk').open)close()});
 
 function editAcct(id){const a=acct(id);let m='set';
-  sheet(`<div class="nm" id="nm"><h3>${esc(a.name)}</h3><button type="button" class="ib" id="e-r" aria-label="Edit name and bank of ${esc(a.name)}">${ICO('<path d="M4 20h4.200L19.300 8.900a2.100 2.100 0 0 0 0-3L18.100 4.700a2.100 2.100 0 0 0-3 0L4 15.800z"/>',20)}</button></div><p class="mute">${a.bank?esc(a.bank)+' · ':''}Now ${rm(num(a.bal))} · updated ${esc(ago(a.upd))}</p>
+  sheet(`<div class="nm" id="nm"><h3>${esc(a.name)}</h3><button type="button" class="ib" id="e-r" aria-label="Edit name, bank and jar of ${esc(a.name)}">${ICO('<path d="M4 20h4.200L19.300 8.900a2.100 2.100 0 0 0 0-3L18.100 4.700a2.100 2.100 0 0 0-3 0L4 15.800z"/>',20)}</button></div><p class="mute">${a.bank?esc(a.bank)+' · ':''}Now ${rm(num(a.bal))} · updated ${esc(ago(a.upd))}</p>
   <div class="seg"><button id="m-set" aria-pressed="true">Set balance</button><button id="m-add" aria-pressed="false">Add</button><button id="m-out" aria-pressed="false">Withdraw</button></div>
   <label class="f"><span id="e-l">New balance (RM)</span><input id="e-v" inputmode="decimal" value="${num(a.bal).toFixed(2)}"></label><p class="aft" id="e-p" role="status"></p>
   <label class="f">Date<input id="e-d" type="date" value="${today()}"></label><label class="f">Note<input id="e-n" placeholder="e.g. Interest, bonus, withdrawal"></label>${S.accounts.length>1?`<button type="button" class="btn rmv" id="e-x">Close this account</button>`:''}`,()=>{
-    const box=$('#e-nm'),nm=box?tidy(box.value):a.name,bank=box?tidy($('#e-bk').value):a.bank||'',ren=nm!==a.name||bank!==(a.bank||'');
+    const box=$('#e-nm'),nm=box?tidy(box.value):a.name,bank=box?tidy($('#e-bk').value):a.bank||'',jar=box?$('#e-jr').value:a.bucket,ren=nm!==a.name||bank!==(a.bank||'')||jar!==a.bucket;
     if(!nm)return 'Give the account a name.';if(ren&&sameName(nm,bank,id))return `You already have an account called ${full({name:nm,bank})}.`;
     const raw=$('#e-v').value.trim();
-    if(ren&&(m==='set'?raw&&Math.abs(num(raw)-num(a.bal))<.005:!raw)){commit(s=>{const x=s.accounts.find(q=>q.id===id);x.name=nm;x.bank=bank},nm!==a.name?`Renamed to ${nm}`:`${nm} updated`);return}
+    if(ren&&(m==='set'?raw&&Math.abs(num(raw)-num(a.bal))<.005:!raw)){commit(s=>{const x=s.accounts.find(q=>q.id===id);x.name=nm;x.bank=bank;x.bucket=jar},jar!==a.bucket?`${nm} moved to ${bk(jar).name}`:nm!==a.name?`Renamed to ${nm}`:`${nm} updated`);return}
     if(!raw)return 'Enter an amount.';const v=Math.abs(num(raw)),d=$('#e-d').value||today(),n=$('#e-n').value.trim(),old=num(a.bal);
     if(m!=='set'&&!v)return 'Enter an amount.';if(m==='out'&&v>old+.004)return `${nm} only has ${rm(old)}.`;
     const nb=r2(m==='set'?v:m==='add'?old+v:old-v);
-    commit(s=>{const x=s.accounts.find(q=>q.id===id);x.name=nm;x.bank=bank;x.bal=nb;x.upd=d;(s.log=s.log||[]).push({t:d,a:id,k:m==='set'?'set':'add',amt:r2(nb-old),bal:nb,note:n})},m==='out'?`${rm(v)} withdrawn from ${nm}`:m==='add'?`${rm(v)} added to ${nm}`:`${nm} updated`)});
+    commit(s=>{const x=s.accounts.find(q=>q.id===id);x.name=nm;x.bank=bank;x.bucket=jar;x.bal=nb;x.upd=d;(s.log=s.log||[]).push({t:d,a:id,k:m==='set'?'set':'add',amt:r2(nb-old),bal:nb,note:n})},m==='out'?`${rm(v)} withdrawn from ${nm}`:m==='add'?`${rm(v)} added to ${nm}`:`${nm} updated`)});
   const old=num(a.bal),prev2=()=>{const v=Math.abs(num($('#e-v').value));$('#e-p').textContent=m==='set'||!v?'':m==='out'&&v>old+.004?`Only ${rm(old)} available`:`New balance ${rm(m==='add'?old+v:old-v)}`};
   const sw=k=>{m=k;for(const q of ['set','add','out'])$('#m-'+q).setAttribute('aria-pressed',q===k);$('#e-l').textContent={set:'New balance (RM)',add:'Amount to add (RM)',out:'Amount to withdraw (RM)'}[k];$('#e-v').value=k==='set'?old.toFixed(2):'';$('#e-n').placeholder={set:'e.g. Interest, correction',add:'e.g. Bonus, angpao',out:'e.g. Flight tickets, deposit'}[k];$('#err').textContent='';prev2();$('#e-v').focus({preventScroll:true})};
   if($('#e-x'))$('#e-x').onclick=()=>shut('acct',id);
-  $('#e-r').onclick=()=>{$('#nm').innerHTML=`<label class="f">Account name<input id="e-nm" maxlength="30" autocomplete="off" autocapitalize="words" enterkeyhint="done" value="${esc(a.name)}"></label>${bankField('e-bk',a.bank)}`;$('#nm').classList.add('open');bankTaps('e-bk');const n=$('#e-nm');n.focus({preventScroll:true});n.select();n.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('#s-ok').click()}}};
+  $('#e-r').onclick=()=>{$('#nm').innerHTML=`<label class="f">Account name<input id="e-nm" maxlength="30" autocomplete="off" autocapitalize="words" enterkeyhint="done" value="${esc(a.name)}"></label>${bankField('e-bk',a.bank)}<label class="f" style="margin-top:16px">Jar<select id="e-jr" data-kind="jar">${S.buckets.map(b=>`<option value="${esc(b.id)}"${b.id===a.bucket?' selected':''}>${esc(jarName(b))}</option>`).join('')}</select></label>`;enhance($('#nm'));$('#nm').classList.add('open');bankTaps('e-bk');const n=$('#e-nm');n.focus({preventScroll:true});n.select();n.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('#s-ok').click()}}};
   for(const q of ['set','add','out'])$('#m-'+q).onclick=()=>sw(q);$('#e-v').oninput=prev2;
 }
 
@@ -522,6 +536,60 @@ function reopen(id){
     s.plan.contrib.push(...clone(z.contrib||[]));(s.promos=s.promos||[]).push(...clone(z.promos||[]))},`${z.name} is back${z.total?', starting at RM0':''}`);
 }
 function dropArch(id){const z=(S.archive||[]).find(q=>q.id===id);if(z)commit(s=>{s.archive=s.archive.filter(q=>q.id!==id)},`${z.name} deleted`)}
+
+/* Manage: every account in one list, and the order, look and visibility of the Home cards. */
+let mgTab='acc';
+const EYE={on:ICO('<path d="M2.5 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="2.800"/>',22),off:ICO('<path d="M4 4l16 16M9.900 5.800A9 9 0 0 1 12 5.500c6 0 9.500 6.500 9.500 6.500a16 16 0 0 1-2.700 3.400M6.200 7.300A15.500 15.500 0 0 0 2.500 12S6 18.500 12 18.500a9 9 0 0 0 4.200-1"/>',22)};
+function manage(tab){
+  if(planDirty)return toast('Save or discard your plan changes first');if(tab)mgTab=tab;backTo=null;
+  $('#sheet').innerHTML=`<div class="pkh"><h3>Manage</h3><button class="ib" type="button" id="mg-x" aria-label="Close">${ICO('<path d="M6 6l12 12M18 6 6 18"/>')}</button></div><div class="seg" role="group" aria-label="What to manage" style="margin-top:8px"><button type="button" data-mg="acc">Accounts</button><button type="button" data-mg="cards">Home cards</button></div><div id="mg"></div>`;
+  $('#scrim').classList.add('on');$('#sheet').scrollTop=0;$('#mg-x').onclick=close;
+  for(const b of document.querySelectorAll('[data-mg]'))b.onclick=()=>{mgTab=b.dataset.mg;paintManage();$('#sheet').scrollTop=0};
+  paintManage();$('#mg-x').focus({preventScroll:true});
+}
+const openFrom=f=>{f();backTo=()=>manage()};
+function paintManage(){
+  const box=$('#mg');if(!box)return;for(const b of document.querySelectorAll('[data-mg]'))b.setAttribute('aria-pressed',b.dataset.mg===mgTab);
+  if(mgTab==='acc'){
+    box.innerHTML=homeCards().flatMap(u=>u.g?u.g.items:[u.b]).map(b=>{const L=S.accounts.filter(a=>a.bucket===b.id);return `<section class="mj" style="--c:${colOf(b.id)}"><div class="mjh"><i></i><b>${esc(jarName(b))}</b><span class="num">${rm(bTotal(b.id))}</span></div>${L.map(a=>`<button type="button" class="ma" data-ma="${esc(a.id)}"><span><b>${esc(a.name)}</b><small>${a.bank?esc(a.bank)+' · ':''}Updated ${esc(ago(a.upd))}</small></span><span class="num">${rm(num(a.bal))}</span>${I.r}</button>`).join('')||'<p class="fn" style="padding:8px 0 12px 26px;margin:0">No accounts yet</p>'}</section>`}).join('')+`<div class="sum big"><span>All accounts</span><b class="num">${rm(r2(S.accounts.reduce((s,a)=>s+num(a.bal),0)))}</b></div><button type="button" class="btn pri" id="mg-a" style="width:100%;margin-top:16px">Add account</button>`;
+    for(const b of box.querySelectorAll('[data-ma]'))b.onclick=()=>openFrom(()=>{editAcct(b.dataset.ma);$('#e-r').click();document.activeElement.blur()});
+    $('#mg-a').onclick=()=>openFrom(()=>addAcct(S.buckets[0].id));return;
+  }
+  const C=homeCards(),SEC=[['s:next','Do next'],...(banks().length?[['s:bank','By bank']]:[]),...(S.loan?[['s:loan','Home loan']]:[])],eye=(k,n)=>`<button type="button" class="ib ey" data-eye="${esc(k)}" aria-pressed="${shows(k)}" aria-label="Show ${esc(n)} on Home">${shows(k)?EYE.on:EYE.off}</button>`;
+  box.innerHTML=`<p class="fn" style="margin-top:16px">Drag to reorder. Tap a name to edit it. Hidden cards still count in your totals.</p><div id="mg-l">${C.map(u=>`<div class="mc${u.hide?' off':''}" data-k="${esc(u.key)}" style="--c:${colOf(u.first.id)}"><button type="button" class="hd" aria-label="Move ${esc(u.name)}. Use the up and down arrow keys."><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" aria-hidden="true"><path d="M5 9h14M5 15h14"/></svg></button><button type="button" class="mcn"><i></i><span>${esc(u.name)}</span></button>${eye(u.key,u.name)}</div>`).join('')}</div><p class="ask">Other sections</p>${SEC.map(([k,n])=>`<div class="mc sx${shows(k)?'':' off'}"><span class="mcn">${n}</span>${eye(k,n)}</div>`).join('')}`;
+  for(const b of box.querySelectorAll('[data-eye]'))b.onclick=()=>{const k=b.dataset.eye,on=shows(k);setTimeout(()=>$(`#mg [data-eye="${CSS.escape(k)}"]`)?.focus({preventScroll:true}),20);setHome(h=>{h.hide=on?[...h.hide,k]:h.hide.filter(q=>q!==k)},on?'Hidden from Home':'Back on Home')};
+  for(const b of box.querySelectorAll('button.mcn'))b.onclick=()=>openFrom(()=>editCard(b.parentNode.dataset.k));
+  const rows=[...box.querySelectorAll('#mg-l .mc')],keys=C.map(u=>u.key),save=(from,to)=>{if(from===to)return;const o=[...keys];o.splice(to,0,o.splice(from,1)[0]);setHome(h=>{h.order=o},'Order saved')};
+  rows.forEach((r,i)=>{const hd=r.querySelector('.hd');let d=null;
+    hd.onkeydown=e=>{const t={ArrowUp:i-1,ArrowDown:i+1}[e.key];if(t===undefined||t<0||t>=rows.length)return;e.preventDefault();const k=r.dataset.k;save(i,t);setTimeout(()=>$(`#mg-l [data-k="${CSS.escape(k)}"] .hd`)?.focus(),20)};
+    hd.onpointerdown=e=>{if(e.button)return;e.preventDefault();hd.setPointerCapture(e.pointerId);d={y:e.clientY,st:$('#sheet').scrollTop,to:i,h:r.offsetHeight+8};r.classList.add('drg')};
+    hd.onpointermove=e=>{if(!d)return;const sh=$('#sheet'),R=sh.getBoundingClientRect();if(e.clientY>R.bottom-60)sh.scrollTop+=8;else if(e.clientY<R.top+60)sh.scrollTop-=8;
+      const y=Math.max(-i*d.h,Math.min((rows.length-1-i)*d.h,e.clientY-d.y+sh.scrollTop-d.st));d.to=i+Math.round(y/d.h);r.style.transform=`translateY(${y}px) scale(1.02)`;rows.forEach((q,n)=>{if(n!==i)q.style.transform=n>i&&n<=d.to?`translateY(${-d.h}px)`:n<i&&n>=d.to?`translateY(${d.h}px)`:''})};
+    const end=ok=>()=>{if(!d)return;const to=d.to;d=null;r.classList.remove('drg');if(ok&&to!==i)save(i,to);else rows.forEach(q=>{q.style.transform=''})};hd.onpointerup=end(true);hd.onpointercancel=end(false)});
+}
+function editCard(key){
+  if(planDirty)return toast('Save or discard your plan changes first');
+  const u=homeCards().find(q=>q.key===key);if(!u)return;const b=u.b,g=u.g;let col={'var(--ef)':PAL[0],'var(--travel)':PAL[1],'var(--house)':PAL[2],'var(--long)':PAL[3]}[colOf(u.first.id)]||colOf(u.first.id),wide=u.w,hide=u.hide;const c0=col,w0=wide;
+  sheet(`<h3>Edit card</h3><label class="f">Name<input id="c-n" maxlength="30" autocomplete="off" autocapitalize="words" value="${esc(u.name)}"></label>
+  ${b&&b.id!=='long'?`<label class="f">Target (RM)<input id="c-t" inputmode="decimal" value="${esc(b.target||'')}" placeholder="No target"></label><label class="f">Needed by<input id="c-d" type="month" value="${esc(b.due||'')}"></label>`:''}
+  ${b&&canGroup(b)?`<label class="f">Group (optional)<input id="c-g" maxlength="24" autocomplete="off" autocapitalize="words" placeholder="e.g. Gifts"></label>${groups().length?`<div class="bks">${groups().map(q=>`<button type="button" class="chip" data-cg="${esc(q.name)}">${esc(q.name)}</button>`).join('')}</div>`:''}`:''}
+  <p class="f sl">Colour</p><div class="sw" role="group" aria-label="Colour">${[...new Set([col,...PAL])].map((c,i)=>`<button type="button" data-c="${esc(c)}" style="--c:${c}" aria-pressed="${c===col}" aria-label="Colour ${i+1}">${I.ok}</button>`).join('')}</div>
+  ${b?`<p class="f sl">Size</p><div class="seg" style="margin-top:8px" role="group" aria-label="Size"><button type="button" data-w="0" aria-pressed="${!wide}">Half</button><button type="button" data-w="1" aria-pressed="${wide}">Full width</button></div><p class="fn">A half card with no neighbour fills the row.</p>`:''}
+  <label class="cshow"><input type="checkbox" id="c-s"${hide?'':' checked'}><span>Show on Home</span></label>
+  ${b&&canShut(b)?'<button type="button" class="btn rmv" id="c-x">Close this goal</button>':''}`,()=>{
+    const n=tidy($('#c-n').value),grp=$('#c-g')?tidy($('#c-g').value):'';if(!n)return 'Give it a name.';
+    if(b&&S.buckets.some(q=>q.id!==b.id&&q.name.toLowerCase()===n.toLowerCase()))return `You already have a goal called ${n}.`;
+    if(g&&n.toLowerCase()!==g.id&&groups().some(q=>q.id===n.toLowerCase()))return `You already have a group called ${n}.`;
+    const tg=$('#c-t')?r2(Math.abs(num($('#c-t').value))):null,due=$('#c-d')?$('#c-d').value:null,show=$('#c-s').checked;
+    setHome((h,s)=>{let k=key;
+      if(b){const x=s.buckets.find(q=>q.id===b.id);x.name=n;if(tg!=null){x.target=tg;x.due=due}if(grp){const ex=groups().find(q=>q.id===grp.toLowerCase());x.group=ex?ex.name:grp}}
+      else{const nk='g:'+n.toLowerCase();for(const x of s.buckets)if(x.group&&x.group.toLowerCase()===g.id)x.group=n;if(nk!==key){h.order=h.order.map(q=>q===key?nk:q);h.hide=h.hide.map(q=>q===key?nk:q);if(h.color[key]){h.color[nk]=h.color[key];delete h.color[key]}k=nk}}
+      if(col!==c0)h.color[k]=col;if(wide!==w0)h.wide[k]=wide;h.hide=h.hide.filter(q=>q!==k);if(!show)h.hide.push(k)},`${n} updated`)});
+  for(const q of document.querySelectorAll('.sw button'))q.onclick=()=>{col=q.dataset.c;for(const z of document.querySelectorAll('.sw button'))z.setAttribute('aria-pressed',z===q)};
+  for(const q of document.querySelectorAll('#sheet [data-w]'))q.onclick=()=>{wide=q.dataset.w==='1';for(const z of document.querySelectorAll('#sheet [data-w]'))z.setAttribute('aria-pressed',z===q)};
+  for(const q of document.querySelectorAll('[data-cg]'))q.onclick=()=>{$('#c-g').value=q.dataset.cg};
+  if($('#c-x'))$('#c-x').onclick=()=>shut('goal',b.id);
+}
 
 function addGoal(group){
   if(planDirty)return toast('Save or discard your plan changes first');
@@ -582,7 +650,7 @@ function checkin(){
     commit(s=>{s.accounts.forEach((x,i)=>{const old=num(x.bal);x.upd=d;if(Math.abs(vals[i]-old)>=0.005){x.bal=r2(vals[i]);(s.log=s.log||[]).push({t:d,a:x.id,k:'set',amt:r2(vals[i]-old),bal:x.bal,note:'Monthly check-in'})}})},'Check-in saved')});
 }
 
-$('#v-home').addEventListener('click',e=>{if(e.target.closest('[data-left]')){leftMode=leftMode==='pct'?'amt':'pct';try{localStorage.setItem('inujar-left',leftMode)}catch(x){}return paintLeft()}const r=e.target.closest('[data-acct]');if(r)return editAcct(r.dataset.acct);const sh=e.target.closest('[data-shut]');if(sh)return shut('goal',sh.dataset.shut);const ag=e.target.closest('[data-addg]');if(ag)return addGoal(ag.dataset.addg);const ad=e.target.closest('[data-add]');if(ad)return addAcct(ad.dataset.add);if(e.target.id==='checkin')checkin()});
+$('#v-home').addEventListener('click',e=>{if(e.target.closest('[data-left]')){leftMode=leftMode==='pct'?'amt':'pct';try{localStorage.setItem('inujar-left',leftMode)}catch(x){}return paintLeft()}const r=e.target.closest('[data-acct]');if(r)return editAcct(r.dataset.acct);const sh=e.target.closest('[data-shut]');if(sh)return shut('goal',sh.dataset.shut);const ag=e.target.closest('[data-addg]');if(ag)return addGoal(ag.dataset.addg);const ad=e.target.closest('[data-add]');if(ad)return addAcct(ad.dataset.add);if(e.target.id==='checkin')return checkin();if(e.target.id==='manage')return manage('acc');const cd=e.target.closest('[data-card]');if(cd)editCard(cd.dataset.card)});
 $('#v-home').addEventListener('toggle',e=>{const id=e.target.dataset?.sg;if(id)openSub[e.target.open?'add':'delete'](id)},true);
 $('#payb').addEventListener('click',()=>{if(S)payday()});
 $('#v-plan').addEventListener('toggle',e=>{const id=e.target.dataset?.ge;if(id)openGoal[e.target.open?'add':'delete'](id)},true);
@@ -604,7 +672,7 @@ $('#v-plan').addEventListener('click',e=>{const b=e.target.closest('[data-act]')
     for(const b of d.buckets)if(b.id!=='long'&&!s.accounts.some(a=>a.bucket===b.id))s.accounts.push({id:'a-'+b.id,name:b.name,bucket:b.id,bal:0,upd:today(),note:''});
     s.plan.contrib=s.plan.contrib.filter(c=>s.accounts.some(a=>a.id===c.acct))},'Plan saved')}});
 
-function openSettings(){hush();
+function openSettings(){hush();backTo=null;
   const has=S&&S.accounts.some(a=>num(a.bal));
   $('#sheet').innerHTML=`<div class="pkh"><h3 id="sett">Settings</h3><button class="ib" type="button" data-set="x" aria-label="Close">${ICO('<path d="M6 6l12 12M18 6 6 18"/>')}</button></div>
   ${canSync()?'<section class="st" id="accs"></section>':''}<section class="st"><h4>Appearance</h4><p>Auto follows your phone.</p><div class="seg" role="group" aria-label="Appearance">${[['auto','Auto'],['light','Light'],['dark','Dark']].map(([k,l])=>`<button type="button" data-mode-set="${k}" aria-pressed="${themeMode===k}">${l}</button>`).join('')}</div></section>
@@ -734,7 +802,7 @@ function wake(){if(!canSync()||document.visibilityState!=='visible')return;if(us
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){hold=false;wake()}});addEventListener('online',wake);addEventListener('offline',()=>{if(canSync())paintSync()});setInterval(wake,60000);
 addEventListener('storage',e=>{if(mode==='local'&&e.key==='eye-ledger'&&e.newValue&&!isBusy()){try{S=JSON.parse(e.newValue);prev=null;render();paintSync()}catch(x){}}});
 
-const VER=16;
+const VER=17;
 /* Updates: compare with version.json when the app opens or comes back. Refresh by itself unless something is being edited. */
 async function checkUpdate(ask){
   if(mode!=='local'||!/^http/.test(location.protocol))return;
