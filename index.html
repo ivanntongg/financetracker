@@ -147,6 +147,7 @@ label.f+.pl{margin-top:16px}.pl{display:grid;grid-template-columns:36px minmax(0
 .nat{display:none!important}
 .mt{display:block;width:100%;min-height:48px;margin:4px 0;padding:8px 0;border:0;background:none;color:var(--on);text-align:left;cursor:pointer;border-radius:8px}.mt:disabled{cursor:default;color:var(--on)}.mt:not(:disabled):active{opacity:.6}
 .mt .meter{display:block;margin:0 0 8px}.ml{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px;line-height:1.2}.ml b{font-weight:800}.ml svg{flex:none;opacity:.7}
+.nm{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:4px}.nm h3{margin:0;overflow-wrap:anywhere}.nm .f{width:100%;margin:0 0 8px}
 .aft{margin:8px 0 0;font-size:14px;font-weight:700;min-height:21px}#sheet .seg button{font-size:14px;padding:0 4px}
 .pick{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:50px;margin-top:8px;padding:8px 14px;border:1.5px solid var(--line);border-radius:14px;background:var(--field);color:var(--ink);font-size:16px;font-weight:600;text-align:left;cursor:pointer;transition:background-color .12s}
 .pick span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pick svg{flex:none;color:var(--mute)}.pick.none span{color:var(--mute);font-weight:500}
@@ -391,16 +392,21 @@ $('#scrim').addEventListener('click',e=>{if(e.target.id==='scrim')close()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#pk').open)close()});
 
 function editAcct(id){const a=acct(id);let m='set';
-  sheet(`<h3>${esc(a.name)}</h3><p class="mute">Now ${rm(num(a.bal))} · updated ${esc(ago(a.upd))}</p>
+  sheet(`<div class="nm" id="nm"><h3>${esc(a.name)}</h3><button type="button" class="ib" id="e-r" aria-label="Rename ${esc(a.name)}">${ICO('<path d="M4 20h4.200L19.300 8.900a2.100 2.100 0 0 0 0-3L18.100 4.700a2.100 2.100 0 0 0-3 0L4 15.800z"/>',20)}</button></div><p class="mute">Now ${rm(num(a.bal))} · updated ${esc(ago(a.upd))}</p>
   <div class="seg"><button id="m-set" aria-pressed="true">Set balance</button><button id="m-add" aria-pressed="false">Add</button><button id="m-out" aria-pressed="false">Withdraw</button></div>
   <label class="f"><span id="e-l">New balance (RM)</span><input id="e-v" inputmode="decimal" value="${num(a.bal).toFixed(2)}"></label><p class="aft" id="e-p" role="status"></p>
   <label class="f">Date<input id="e-d" type="date" value="${today()}"></label><label class="f">Note<input id="e-n" placeholder="e.g. Interest, bonus, withdrawal"></label>`,()=>{
-    const raw=$('#e-v').value.trim();if(!raw)return 'Enter an amount.';const v=Math.abs(num(raw)),d=$('#e-d').value||today(),n=$('#e-n').value.trim(),old=num(a.bal);
-    if(m!=='set'&&!v)return 'Enter an amount.';if(m==='out'&&v>old+.004)return `${a.name} only has ${rm(old)}.`;
+    const box=$('#e-nm'),nm=box?box.value.trim().replace(/\s+/g,' '):a.name,ren=nm!==a.name;
+    if(!nm)return 'Give the account a name.';if(ren&&S.accounts.some(q=>q.id!==id&&q.name.toLowerCase()===nm.toLowerCase()))return `You already have an account called ${nm}.`;
+    const raw=$('#e-v').value.trim();
+    if(ren&&(m==='set'?raw&&Math.abs(num(raw)-num(a.bal))<.005:!raw)){commit(s=>{s.accounts.find(q=>q.id===id).name=nm},`Renamed to ${nm}`);return}
+    if(!raw)return 'Enter an amount.';const v=Math.abs(num(raw)),d=$('#e-d').value||today(),n=$('#e-n').value.trim(),old=num(a.bal);
+    if(m!=='set'&&!v)return 'Enter an amount.';if(m==='out'&&v>old+.004)return `${nm} only has ${rm(old)}.`;
     const nb=r2(m==='set'?v:m==='add'?old+v:old-v);
-    commit(s=>{const x=s.accounts.find(q=>q.id===id);x.bal=nb;x.upd=d;(s.log=s.log||[]).push({t:d,a:id,k:m==='set'?'set':'add',amt:r2(nb-old),bal:nb,note:n})},m==='out'?`${rm(v)} withdrawn from ${a.name}`:m==='add'?`${rm(v)} added to ${a.name}`:`${a.name} updated`)});
+    commit(s=>{const x=s.accounts.find(q=>q.id===id);x.name=nm;x.bal=nb;x.upd=d;(s.log=s.log||[]).push({t:d,a:id,k:m==='set'?'set':'add',amt:r2(nb-old),bal:nb,note:n})},m==='out'?`${rm(v)} withdrawn from ${nm}`:m==='add'?`${rm(v)} added to ${nm}`:`${nm} updated`)});
   const old=num(a.bal),prev2=()=>{const v=Math.abs(num($('#e-v').value));$('#e-p').textContent=m==='set'||!v?'':m==='out'&&v>old+.004?`Only ${rm(old)} available`:`New balance ${rm(m==='add'?old+v:old-v)}`};
   const sw=k=>{m=k;for(const q of ['set','add','out'])$('#m-'+q).setAttribute('aria-pressed',q===k);$('#e-l').textContent={set:'New balance (RM)',add:'Amount to add (RM)',out:'Amount to withdraw (RM)'}[k];$('#e-v').value=k==='set'?old.toFixed(2):'';$('#e-n').placeholder={set:'e.g. Interest, correction',add:'e.g. Bonus, angpao',out:'e.g. Flight tickets, deposit'}[k];$('#err').textContent='';prev2();$('#e-v').focus({preventScroll:true})};
+  $('#e-r').onclick=()=>{$('#nm').innerHTML=`<label class="f">Account name<input id="e-nm" maxlength="30" autocomplete="off" autocapitalize="words" enterkeyhint="done" value="${esc(a.name)}"></label>`;const n=$('#e-nm');n.focus({preventScroll:true});n.select();n.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('#s-ok').click()}}};
   for(const q of ['set','add','out'])$('#m-'+q).onclick=()=>sw(q);$('#e-v').oninput=prev2;
 }
 
@@ -502,7 +508,7 @@ Question: `;
   busy=false;renderChat();
 }
 
-const VER=9;
+const VER=10;
 /* Updates: compare with version.json when the app opens or comes back. Refresh by itself unless something is being edited. */
 async function checkUpdate(ask){
   if(mode!=='local'||!/^http/.test(location.protocol))return;
