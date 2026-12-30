@@ -465,13 +465,41 @@ function payday(){
   const house=S.accounts.find(a=>a.id==='mmf')||S.accounts.find(a=>a.bucket==='house');
   const lines=S.plan.contrib.map(c=>{const a=acct(c.acct),redir=efFull()&&a&&a.bucket==='ef'&&house;return{...c,acct:redir?house.id:c.acct,redir}});
   const opts=sel=>S.accounts.map(a=>`<option value="${esc(a.id)}"${a.id===sel?' selected':''}>${esc(full(a))}</option>`).join('');
-  sheet(`<h3>Log payday</h3><p class="mute">Tick what actually went in. Nothing is added until you save.</p><label class="f">Date<input id="p-d" type="date" value="${today()}"></label>
+  sheet(`<h3>Log payday</h3>${inSeg(false)}<p class="mute">Tick what actually went in. Nothing is added until you save.</p><label class="f">Date<input id="p-d" type="date" value="${today()}"></label>
   ${lines.map((l,i)=>{const a=acct(l.acct),ef=bk('ef');let hint=l.redir?'Emergency fund is full, so this goes to the house fund.':'';
     if(!l.redir&&a&&a.bucket==='ef'&&ef&&bTotal('ef')+num(l.amt)>=ef.target)hint=`This takes the emergency fund to ${rm(bTotal('ef')+num(l.amt))}. Target reached.`;
     return `<div class="pl"><input type="checkbox" id="p-c${i}" checked aria-label="Include ${esc(l.label)}"><div><b>${esc(l.label)}</b><select id="p-a${i}" aria-label="Account">${opts(l.acct)}</select>${hint?`<p class="hint">${esc(hint)}</p>`:''}</div><input class="amt" id="p-v${i}" inputmode="decimal" value="${num(l.amt).toFixed(2)}" aria-label="Amount"></div>`}).join('')}`,()=>{
     const d=$('#p-d').value||today(),ops=lines.map((l,i)=>({on:$('#p-c'+i).checked,a:$('#p-a'+i).value,v:num($('#p-v'+i).value),label:l.label})).filter(o=>o.on&&o.v);
     if(!ops.length)return 'Nothing ticked.';
     commit(s=>{for(const o of ops){const x=s.accounts.find(q=>q.id===o.a);if(!x)continue;x.bal=r2(num(x.bal)+o.v);x.upd=d;(s.log=s.log||[]).push({t:d,a:o.a,k:'add',amt:o.v,bal:x.bal,note:'Payday: '+o.label})}},`Payday logged: ${rm(ops.reduce((s,o)=>s+o.v,0))}`)});
+  $('#i-ex').onclick=extra;
+}
+const inSeg=x=>`<div class="seg" role="group" aria-label="Type of income"><button type="button" id="i-pd" aria-pressed="${!x}">Payday</button><button type="button" id="i-ex" aria-pressed="${x}">Extra money</button></div>`;
+/* Suggested split: a tenth to spend, then the emergency fund and goals the plan will not cover, soonest first, then the house fund. */
+function splitExtra(v){
+  const out=[],put=(b,amt)=>{const a=(b.id==='house'&&S.accounts.find(q=>q.id==='mmf'&&q.bucket==='house'))||S.accounts.find(q=>q.bucket===b.id);amt=r2(amt);if(a&&amt>0)out.push({id:a.id,amt});return a?amt:0};
+  let left=r2(v-Math.round(v/100)*10);
+  const gap=b=>{const p=pace(b);if(!p||p.done)return 0;return Math.max(0,r2(p.left>0?p.rem-p.m*p.left:p.due||!p.m?p.rem:0))};
+  const gs=S.buckets.filter(b=>b.id!=='long'&&b.id!=='house').sort((a,b)=>(b.id==='ef')-(a.id==='ef')||(a.due||'9999').localeCompare(b.due||'9999'));
+  for(const b of gs){const g=Math.min(gap(b),left);if(g>0)left=r2(left-put(b,g))}
+  const h=bk('house');if(h&&left>0&&!(h.target&&pace(h).done))put(h,left);return out;
+}
+function extra(){
+  let rows=[],own=false;
+  sheet(`<h3>Extra money</h3>${inSeg(true)}<p class="mute" style="margin:12px 0 0">A bonus, angpao or refund. Your monthly payday isn't touched.</p>
+  <label class="f">How much came in (RM)<input id="x-v" inputmode="decimal" placeholder="0.00"></label>
+  <label class="f">What is it?<input id="x-n" maxlength="30" autocomplete="off" autocapitalize="sentences" placeholder="e.g. Bonus"></label>
+  <label class="f">Date<input id="x-d" type="date" value="${today()}"></label>
+  <div id="x-r"></div><div id="x-m" hidden><label class="f">Add another account<select id="x-a"><option value="">Choose</option>${S.accounts.map(a=>`<option value="${esc(a.id)}">${esc(full(a))}</option>`).join('')}</select></label></div><div class="sum big" id="x-s" role="status" hidden></div>`,()=>{
+    const v=r2(Math.abs(num($('#x-v').value))),d=$('#x-d').value||today(),n=tidy($('#x-n').value)||'Extra money',ops=rows.filter(r=>r.amt>0),t=r2(ops.reduce((s,r)=>s+r.amt,0));
+    if(!v)return 'Enter how much came in.';if(t>v+.004)return `You've split ${rm(t-v)} more than came in.`;if(!ops.length)return 'Put some into at least one account, or cancel if you are spending it all.';
+    commit(s=>{for(const o of ops){const x=s.accounts.find(q=>q.id===o.id);x.bal=r2(num(x.bal)+o.amt);x.upd=d;(s.log=s.log||[]).push({t:d,a:o.id,k:'add',amt:o.amt,bal:x.bal,note:n})}},`${n}: ${rm(t)} added`)});
+  const sum=()=>{const v=Math.abs(num($('#x-v').value)),l=r2(v-rows.reduce((s,r)=>s+r.amt,0));$('#err').textContent='';$('#x-s').hidden=!v;$('#x-m').hidden=!v;$('#x-s').innerHTML=l<-.004?`<span>Split too much by</span><b class="num dn">${rm(-l)}</b>`:`<span>Yours to spend</span><b class="num">${rm(Math.max(0,l))}</b>`};
+  const draw=()=>{$('#x-r').innerHTML=rows.length?`<p class="ask">${own?'Your split':'Suggested split'}</p>`+rows.map((r,i)=>{const a=acct(r.id);return `<div class="ci"><span>${esc(full(a))}${bk(a.bucket).name===a.name?'':`<small>${esc(bk(a.bucket).name)}</small>`}</span><input data-x="${i}" inputmode="decimal" value="${r.amt.toFixed(2)}" aria-label="${esc(full(a))} amount"></div>`}).join(''):'';sum()};
+  $('#x-v').oninput=()=>{if(!own)rows=splitExtra(Math.abs(num($('#x-v').value)));if(!own)draw();else sum()};
+  $('#x-r').oninput=e=>{const i=e.target.dataset.x;if(i==null)return;own=true;rows[i].amt=r2(Math.abs(num(e.target.value)));sum()};
+  $('#x-a').addEventListener('input',()=>{const id=$('#x-a').value;if(!id)return;$('#x-a').value='';own=true;if(!rows.some(r=>r.id===id))rows.push({id,amt:0});draw();const el=document.querySelector(`#x-r [data-x="${rows.findIndex(r=>r.id===id)}"]`);setTimeout(()=>{el.focus({preventScroll:true});el.select();el.scrollIntoView({block:'center'})},300)});
+  $('#i-pd').onclick=payday;
 }
 
 function checkin(){
@@ -629,7 +657,7 @@ function wake(){if(!canSync()||document.visibilityState!=='visible')return;if(us
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){hold=false;wake()}});addEventListener('online',wake);addEventListener('offline',()=>{if(canSync())paintSync()});setInterval(wake,60000);
 addEventListener('storage',e=>{if(mode==='local'&&e.key==='eye-ledger'&&e.newValue&&!isBusy()){try{S=JSON.parse(e.newValue);prev=null;render();paintSync()}catch(x){}}});
 
-const VER=13;
+const VER=14;
 /* Updates: compare with version.json when the app opens or comes back. Refresh by itself unless something is being edited. */
 async function checkUpdate(ask){
   if(mode!=='local'||!/^http/.test(location.protocol))return;
