@@ -187,7 +187,7 @@ function status(b,p){
 }
 function tile(b,wide){
   const t=bTotal(b.id),p=pace(b),pct=b.target?Math.min(100,t/b.target*100):0,[sc,st]=status(b,p);
-  const sub=b.target?(p.done?`Target ${rm(b.target,0)} reached`:`of ${rm(b.target,0)}${p.eta?` · ${p.eta}`:''}`):'Not in liquid savings';
+  const sub=b.target?(p.done?`Target ${rm(b.target,0)} reached`:`of ${rm(b.target,0)}${p.eta?` · ${p.eta}`:''}`):b.id==='long'?'Not in liquid savings':'No target yet';
   const rows=S.accounts.filter(a=>a.bucket===b.id).map(a=>`<button class="acc${-daysTo(a.upd)>30?' old':''}" data-acct="${esc(a.id)}"><span>${esc(a.name)}</span><span class="num">${rm(num(a.bal),0)}</span></button>`).join('');
   return `<section class="tile${wide?' wide':''}" style="--c:${BC[b.id]||XC[Math.abs([...b.id].reduce((h,c)=>h*31+c.charCodeAt(0)|0,0))%3]}"><div class="th"><h2>${esc(b.name)}</h2>${st?`<span class="pill ${sc}">${esc(st)}</span>`:''}</div>
   <p class="fig num">${rm(t,0)}</p><p class="sub">${esc(sub)}</p>${b.target?`<div class="meter"><i style="width:${pct}%"></i></div>`:'<div style="height:10px"></div>'}${rows}</section>`;
@@ -198,6 +198,7 @@ function renderHome(){
   const bs=S.buckets.filter(b=>b.id!=='long'),tot=liquid(),ins=insights();
   const hb=bk('house'),hp=hb&&pace(hb),hg=hp&&hp.need!=null&&hp.left>0?r2(hp.rem-hp.m*hp.left):0;
   const top=hg>1?`House fund is <mark>${rm(hg,0)} short</mark> of ${rm(hb.target,0)} by ${esc(hp.due)}.`:(ins[0]?esc(ins[0][1]).replace(/RM[\d,]+(\.\d+)?/,m=>`<mark>${m}</mark>`):'');
+  const fresh=mode==='local'&&!S.accounts.some(x=>num(x.bal));
   const todo=ins.slice(hg>1?0:1,4).map(([l,t])=>{const x=esc(t),i=x.indexOf('. ');return `<p class="${l}">${i>0?`<b>${x.slice(0,i+1)}</b>${x.slice(i+1)}`:`<b>${x}</b>`}</p>`}).join('');
   const order=['house','ef','travel','long'],list=order.map(bk).filter(Boolean).concat(S.buckets.filter(b=>!order.includes(b.id)));
   const tiles=list.map(b=>tile(b,b.id==='house'||b.id==='long')).join('');
@@ -206,7 +207,7 @@ function renderHome(){
     <details><summary>Loan details</summary><div class="kv"><div><small>Bank</small><b>${esc(L.bank)}</b></div><div><small>Rate</small><b>${esc(L.rate)}% · ${esc(L.years)} yrs</b></div>
     <div><small>Loan</small><b class="num">${rm(num(L.principal),0)}</b></div><div><small>MRTA</small><b class="num">${rm(num(L.mrta),0)}</b></div>
     <div><small>Instalment</small><b class="num">${rm(num(L.inst),0)}</b></div><div><small>Maintenance</small><b class="num">${rm(num(L.maint))}</b></div></div></details></div>`:'';
-  el.innerHTML=`<section class="hero"><p class="k">Liquid savings</p><h1 class="num">${rm(tot,0)}</h1><p class="verdict">${top}</p>
+  el.innerHTML=`<section class="hero"><p class="k">Liquid savings</p><h1 class="num">${rm(tot,0)}</h1><p class="verdict">${fresh?'Moving in? Go to <mark>Plan</mark>, scroll to Backup and paste your data.':top}</p>
     <div class="bar">${bs.map(b=>`<i style="width:${tot?bTotal(b.id)/tot*100:0}%;background:${BC[b.id]||'var(--mute)'}"></i>`).join('')}</div>
     <div class="hrow"><button class="btn" id="checkin">Monthly check-in</button></div></section>
     <div class="tiles">${tiles}</div>${todo?`<h2 class="sec">Do next</h2><div class="todo">${todo}</div>`:''}${loan}`;
