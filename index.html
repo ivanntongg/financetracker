@@ -68,7 +68,7 @@ mark{background:var(--hi);color:#111;padding:0 .18em;border-radius:6px;box-decor
 .sub{font-size:14px;font-weight:600;opacity:.75}
 .meter{height:8px;background:rgb(17 17 17/.14);border-radius:999px;margin:12px 0 8px;overflow:hidden}.meter i{display:block;height:100%;background:#111;border-radius:999px;transition:width .6s}
 .acc{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;border:0;border-top:1.5px solid rgb(17 17 17/.12);background:none;color:var(--on);padding:8px 0;min-height:46px;cursor:pointer;text-align:left;font-size:14px;font-weight:600}
-.acc .num,.pill{flex:none}.acc span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.acc.old span:first-child::after{content:" · update";color:#a32100}
+.acc .num,.pill,.addb svg{flex:none}.addb{font-weight:700}.addb:active,.acc:active{opacity:.6}.rmv{width:100%;margin-top:16px;color:var(--warn)}.acc span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.acc.old span:first-child::after{content:" · update";color:#a32100}
 .sec{font-size:24px;margin:32px 0 8px}
 .todo{border-top:1.5px solid var(--rule)}.todo p{margin:0;padding:16px 0;border-bottom:1.5px solid var(--rule);font-size:16px;font-weight:500}.todo p.warn b{color:var(--warn)}
 .loan{background:var(--panel);border-radius:26px;padding:20px 16px;margin-top:8px}.loan .fig{margin-top:8px}
@@ -261,7 +261,7 @@ function tile(b,wide){
   const sub=b.target?(p.done?`Target ${rm(b.target,0)} reached`:`of ${rm(b.target,0)}${p.eta?` · ${p.eta}`:''}`):b.id==='long'?'Not in liquid savings':'No target yet';
   const rows=S.accounts.filter(a=>a.bucket===b.id).map(a=>`<button class="acc${-daysTo(a.upd)>30?' old':''}" data-acct="${esc(a.id)}"><span>${esc(a.name)}</span><span class="num">${rm(num(a.bal),0)}</span></button>`).join('');
   return `<section class="tile${wide?' wide':''}" style="--c:${colOf(b.id)}"><div class="th"><h2>${esc(b.name)}</h2>${st?`<span class="pill ${sc}">${esc(st)}</span>`:''}</div>
-  <p class="fig num">${rm(t,0)}</p><p class="sub">${esc(sub)}</p>${b.target?`<button type="button" class="mt" data-left data-pct="${esc(leftPct(b,t,p))}" data-amt="${esc(leftAmt(p))}" ${p.done?'disabled':''}><span class="meter"><i style="width:${pct}%"></i></span><span class="ml"><b class="num"></b>${p.done?'':SWAP}</span></button>`:'<div style="height:10px"></div>'}${rows}</section>`;
+  <p class="fig num">${rm(t,0)}</p><p class="sub">${esc(sub)}</p>${b.target?`<button type="button" class="mt" data-left data-pct="${esc(leftPct(b,t,p))}" data-amt="${esc(leftAmt(p))}" ${p.done?'disabled':''}><span class="meter"><i style="width:${pct}%"></i></span><span class="ml"><b class="num"></b>${p.done?'':SWAP}</span></button>`:'<div style="height:10px"></div>'}${rows}<button type="button" class="acc addb" data-add="${esc(b.id)}" aria-label="Add account to ${esc(b.name)}"><span>Add account</span><svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" aria-hidden="true"><path d="M10 3.5v13M3.5 10h13"/></svg></button></section>`;
 }
 function renderHome(){
   const el=$('#v-home');
@@ -308,11 +308,11 @@ function enhance(root){
   }
 }
 function pickAcct(el,name,set){
-  const box=$('#pkb');box.innerHTML=`<div role="listbox" aria-label="${esc(name)}">${[...el.options].map(o=>{const a=acct(o.value),on=o.value===el.value;return `<button type="button" class="op" role="option" aria-selected="${on}" tabindex="${on?0:-1}" ${on?'data-f':''} data-v="${esc(o.value)}" style="--c:${a?colOf(a.bucket):'var(--mute)'}"><i></i><span>${esc(o.textContent)}</span><span class="num">${a?rm(num(a.bal),0):''}</span>${I.ok}</button>`}).join('')}</div>`;
+  const box=$('#pkb');box.innerHTML=`<div role="listbox" aria-label="${esc(name)}">${[...el.options].map(o=>{const jar=el.dataset.kind==='jar',a=jar?{bucket:o.value,bal:bTotal(o.value)}:acct(o.value),on=o.value===el.value;return `<button type="button" class="op" role="option" aria-selected="${on}" tabindex="${on?0:-1}" ${on?'data-f':''} data-v="${esc(o.value)}" style="--c:${a?colOf(a.bucket):'var(--mute)'}"><i></i><span>${esc(o.textContent)}</span><span class="num">${a?rm(num(a.bal),0):''}</span>${I.ok}</button>`}).join('')}</div>`;
   const ops=[...box.querySelectorAll('.op')];
   box.onclick=e=>{const o=e.target.closest('.op');if(o)set(o.dataset.v)};
   box.onkeydown=e=>{const i=ops.indexOf(document.activeElement),n={ArrowDown:i+1,ArrowUp:i-1,Home:0,End:ops.length-1}[e.key];if(n===undefined)return;e.preventDefault();ops[(n+ops.length)%ops.length].focus()};
-  openPk('Which account?');
+  openPk(el.dataset.kind==='jar'?'Which jar?':'Which account?');
 }
 const navRow=(t,p,n)=>`<div class="pn"><button type="button" class="ib" data-go="-1" aria-label="${p}">${I.l}</button><b aria-live="polite">${t}</b><button type="button" class="ib" data-go="1" aria-label="${n}">${I.r}</button></div>`;
 function pickMonth(el,name,set){
@@ -365,7 +365,7 @@ function renderLog(){
   const L=(S.log||[]).map((e,i)=>({...e,i})).sort((a,b)=>b.t.localeCompare(a.t)||b.i-a.i).slice(0,200);
   let day='',h='';
   for(const e of L){if(e.t!==day){day=e.t;h+=`<p class="day">${esc(nice(e.t))}</p>`}const a=acct(e.a),v=num(e.amt);
-    h+=`<div class="lg"><span>${esc(a?a.name:e.a)}<br><small>${esc(e.note||(e.k==='set'?'Balance updated':v<0?'Withdrawal':'Deposit'))}</small></span><span class="r"><b class="num ${v>0?'up':v<0?'dn':''}">${v>0?'+':''}${rm(v)}</b><br><small class="num">${e.bal!=null?rm(num(e.bal)):''}</small></span></div>`}
+    h+=`<div class="lg"><span>${esc(a?a.name:e.n||'Removed account')}<br><small>${esc(e.note||(e.k==='set'?'Balance updated':v<0?'Withdrawal':'Deposit'))}</small></span><span class="r"><b class="num ${v>0?'up':v<0?'dn':''}">${v>0?'+':''}${rm(v)}</b><br><small class="num">${e.bal!=null?rm(num(e.bal)):''}</small></span></div>`}
   el.innerHTML=`<div class="vh"><h1>History</h1><p>Every balance change, newest first.</p></div>${h||'<p class="empty">Nothing logged yet.</p>'}`;
 }
 
@@ -393,7 +393,7 @@ function editAcct(id){const a=acct(id);let m='set';
   sheet(`<div class="nm" id="nm"><h3>${esc(a.name)}</h3><button type="button" class="ib" id="e-r" aria-label="Rename ${esc(a.name)}">${ICO('<path d="M4 20h4.200L19.300 8.900a2.100 2.100 0 0 0 0-3L18.100 4.700a2.100 2.100 0 0 0-3 0L4 15.800z"/>',20)}</button></div><p class="mute">Now ${rm(num(a.bal))} · updated ${esc(ago(a.upd))}</p>
   <div class="seg"><button id="m-set" aria-pressed="true">Set balance</button><button id="m-add" aria-pressed="false">Add</button><button id="m-out" aria-pressed="false">Withdraw</button></div>
   <label class="f"><span id="e-l">New balance (RM)</span><input id="e-v" inputmode="decimal" value="${num(a.bal).toFixed(2)}"></label><p class="aft" id="e-p" role="status"></p>
-  <label class="f">Date<input id="e-d" type="date" value="${today()}"></label><label class="f">Note<input id="e-n" placeholder="e.g. Interest, bonus, withdrawal"></label>`,()=>{
+  <label class="f">Date<input id="e-d" type="date" value="${today()}"></label><label class="f">Note<input id="e-n" placeholder="e.g. Interest, bonus, withdrawal"></label>${!num(a.bal)&&S.accounts.length>1?`<button type="button" class="btn rmv" id="e-x">Remove account</button>`:''}`,()=>{
     const box=$('#e-nm'),nm=box?box.value.trim().replace(/\s+/g,' '):a.name,ren=nm!==a.name;
     if(!nm)return 'Give the account a name.';if(ren&&S.accounts.some(q=>q.id!==id&&q.name.toLowerCase()===nm.toLowerCase()))return `You already have an account called ${nm}.`;
     const raw=$('#e-v').value.trim();
@@ -404,9 +404,22 @@ function editAcct(id){const a=acct(id);let m='set';
     commit(s=>{const x=s.accounts.find(q=>q.id===id);x.name=nm;x.bal=nb;x.upd=d;(s.log=s.log||[]).push({t:d,a:id,k:m==='set'?'set':'add',amt:r2(nb-old),bal:nb,note:n})},m==='out'?`${rm(v)} withdrawn from ${nm}`:m==='add'?`${rm(v)} added to ${nm}`:`${nm} updated`)});
   const old=num(a.bal),prev2=()=>{const v=Math.abs(num($('#e-v').value));$('#e-p').textContent=m==='set'||!v?'':m==='out'&&v>old+.004?`Only ${rm(old)} available`:`New balance ${rm(m==='add'?old+v:old-v)}`};
   const sw=k=>{m=k;for(const q of ['set','add','out'])$('#m-'+q).setAttribute('aria-pressed',q===k);$('#e-l').textContent={set:'New balance (RM)',add:'Amount to add (RM)',out:'Amount to withdraw (RM)'}[k];$('#e-v').value=k==='set'?old.toFixed(2):'';$('#e-n').placeholder={set:'e.g. Interest, correction',add:'e.g. Bonus, angpao',out:'e.g. Flight tickets, deposit'}[k];$('#err').textContent='';prev2();$('#e-v').focus({preventScroll:true})};
+  if($('#e-x'))$('#e-x').onclick=()=>removeAcct(id);
   $('#e-r').onclick=()=>{$('#nm').innerHTML=`<label class="f">Account name<input id="e-nm" maxlength="30" autocomplete="off" autocapitalize="words" enterkeyhint="done" value="${esc(a.name)}"></label>`;const n=$('#e-nm');n.focus({preventScroll:true});n.select();n.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('#s-ok').click()}}};
   for(const q of ['set','add','out'])$('#m-'+q).onclick=()=>sw(q);$('#e-v').oninput=prev2;
 }
+
+const sameName=(n,id)=>S.accounts.some(q=>q.id!==id&&q.name.toLowerCase()===n.toLowerCase());
+function addAcct(jar){
+  sheet(`<h3>Add account</h3><p class="mute" style="margin:0">A bank, fund, e-wallet or cash. Anywhere you keep money.</p>
+  <label class="f">Name<input id="n-n" maxlength="30" autocomplete="off" autocapitalize="words" placeholder="e.g. Ryt Bank"></label>
+  <label class="f">Jar<select id="n-b" data-kind="jar">${S.buckets.map(b=>`<option value="${esc(b.id)}"${b.id===jar?' selected':''}>${esc(b.name)}</option>`).join('')}</select></label>
+  <label class="f">Balance now (RM)<input id="n-v" inputmode="decimal" placeholder="0.00"></label>`,()=>{
+    const n=$('#n-n').value.trim().replace(/\s+/g,' '),b=$('#n-b').value,v=r2(Math.abs(num($('#n-v').value))),d=today();
+    if(!n)return 'Give the account a name.';if(sameName(n))return `You already have an account called ${n}.`;
+    commit(s=>{const id='a'+Date.now().toString(36),at=s.accounts.map(a=>a.bucket).lastIndexOf(b);s.accounts.splice(at<0?s.accounts.length:at+1,0,{id,name:n,bucket:b,bal:v,upd:d,note:''});if(v)(s.log=s.log||[]).push({t:d,a:id,k:'set',amt:v,bal:v,note:'Account added'})},`${n} added to ${bk(b).name}`)});
+}
+function removeAcct(id){const a=acct(id);commit(s=>{for(const e of s.log||[])if(e.a===id)e.n=a.name;s.accounts=s.accounts.filter(q=>q.id!==id);s.plan.contrib=s.plan.contrib.filter(c=>c.acct!==id);s.promos=(s.promos||[]).filter(p=>p.acct!==id)},`${a.name} removed`);close()}
 
 function payday(){
   const house=S.accounts.find(a=>a.id==='mmf')||S.accounts.find(a=>a.bucket==='house');
@@ -428,7 +441,7 @@ function checkin(){
     commit(s=>{s.accounts.forEach((x,i)=>{const old=num(x.bal);x.upd=d;if(Math.abs(vals[i]-old)>=0.005){x.bal=r2(vals[i]);(s.log=s.log||[]).push({t:d,a:x.id,k:'set',amt:r2(vals[i]-old),bal:x.bal,note:'Monthly check-in'})}})},'Check-in saved')});
 }
 
-$('#v-home').addEventListener('click',e=>{if(e.target.closest('[data-left]')){leftMode=leftMode==='pct'?'amt':'pct';try{localStorage.setItem('inujar-left',leftMode)}catch(x){}return paintLeft()}const r=e.target.closest('[data-acct]');if(r)return editAcct(r.dataset.acct);if(e.target.id==='checkin')checkin()});
+$('#v-home').addEventListener('click',e=>{if(e.target.closest('[data-left]')){leftMode=leftMode==='pct'?'amt':'pct';try{localStorage.setItem('inujar-left',leftMode)}catch(x){}return paintLeft()}const r=e.target.closest('[data-acct]');if(r)return editAcct(r.dataset.acct);const ad=e.target.closest('[data-add]');if(ad)return addAcct(ad.dataset.add);if(e.target.id==='checkin')checkin()});
 $('#payb').addEventListener('click',()=>{if(S)payday()});
 $('#v-plan').addEventListener('input',e=>{const p=e.target.dataset.p;if(!p)return;const k=p.split('.');let o=D;for(let i=0;i<k.length-1;i++)o=o[k[i]];o[k[k.length-1]]=e.target.dataset.n?num(e.target.value):e.target.value;planDirty=true;psum();goalHints()});
 $('#v-plan').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,i=+b.dataset.i;
@@ -516,7 +529,7 @@ Question: `;
   busy=false;renderChat();
 }
 
-const VER=11;
+const VER=12;
 /* Updates: compare with version.json when the app opens or comes back. Refresh by itself unless something is being edited. */
 async function checkUpdate(ask){
   if(mode!=='local'||!/^http/.test(location.protocol))return;
