@@ -40,7 +40,7 @@ h1,h2,h3{margin:0;line-height:1.02;text-wrap:balance;font-weight:800;letter-spac
 button,input,select,textarea{font:inherit;color:inherit}
 :is(button,input,select,textarea,.tile):focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 mark{background:var(--hi);color:#111;padding:0 .18em;border-radius:6px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
-.btn{min-height:48px;border-radius:999px;border:0;background:var(--panel);font-weight:700;cursor:pointer;padding:0 20px}.btn.pri{background:var(--ink);color:var(--bg)}
+.btn{min-height:48px;border-radius:999px;border:0;background:var(--panel);font-weight:700;cursor:pointer;padding:0 20px}.btn:disabled{opacity:.45;cursor:default}.btn.pri{background:var(--ink);color:var(--bg)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -48,8 +48,9 @@ mark{background:var(--hi);color:#111;padding:0 .18em;border-radius:6px;box-decor
 <style>
 .top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 0 0;font-size:14px;font-weight:600}
 .tr{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}.tbtn{width:44px;height:44px;flex:none;display:grid;place-items:center;border:0;border-radius:50%;background:var(--panel);cursor:pointer}
-.tbtn[data-now=dark] .moon,.tbtn[data-now=light] .sun{display:none}
-.brand{display:inline-flex;align-items:center;gap:12px}.brand img{display:block;border-radius:10px}.brand b{display:block;font-size:20px;font-weight:800;line-height:1.1;letter-spacing:-.02em}.brand #sync{font-size:12px}
+.tbtn svg{transition:transform .4s cubic-bezier(.34,1.56,.64,1)}.tbtn:active svg{transform:rotate(60deg)}
+.st{padding:20px 0;border-top:1.5px solid var(--rule)}.st:first-of-type{border-top:0;padding-top:8px}.st:last-child{padding-bottom:4px}.st h4{margin:0 0 4px;font-size:16px;font-weight:800}.st p{margin:0;font-size:14px;color:var(--mute)}.st .btn{width:100%;margin-top:12px}.st .seg{margin:12px 0 8px}.sv{display:flex;align-items:center;justify-content:space-between;gap:16px}.sv .btn{width:auto;flex:none;margin:0}
+.brand{display:inline-flex;align-items:center;gap:12px}.brand img{display:block;border-radius:10px}.brand b{display:block;font-size:20px;font-weight:800;line-height:1.1;letter-spacing:-.02em}.brand #sync{font-size:12px;white-space:nowrap}@media(max-width:350px){#asof{display:none}}
 #sync{display:inline-flex;align-items:center;gap:8px;color:var(--mute)}#sync::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--mute)}
 #sync.ok::before{background:#2fbf6a}#sync.bad::before{background:var(--warn)}
 .hero{padding:24px 0 8px}.hero .k{font-size:16px;color:var(--mute);margin:0 0 4px;font-weight:600}
@@ -76,7 +77,7 @@ mark{background:var(--hi);color:#111;padding:0 .18em;border-radius:6px;box-decor
 .empty{padding:70px 0;text-align:center;color:var(--mute);font-weight:600}
 </style>
 <div class="app">
-<header class="top"><span class="brand"><img src="icons/icon-96.png" width="44" height="44" alt=""><span><b>InuJar</b><span id="sync">Connecting</span></span></span><span class="tr"><span id="asof" class="mute"></span><button class="tbtn" id="tbtn" type="button" aria-label="Switch theme"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></g><path class="moon" d="M20 14.2A8 8 0 0 1 9.8 4a8 8 0 1 0 10.2 10.2z"/></svg></button></span></header>
+<header class="top"><span class="brand"><img src="icons/icon-96.png" width="44" height="44" alt=""><span><b>InuJar</b><span id="sync">Connecting</span></span></span><span class="tr"><span id="asof" class="mute"></span><button class="tbtn" id="setb" type="button" aria-label="Settings" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M11.078 2.25c-.917 0-1.699.663-1.85 1.567L9.05 4.889c-.02.12-.115.26-.297.348a7.493 7.493 0 0 0-.986.57c-.166.115-.334.126-.45.083L6.3 5.508a1.875 1.875 0 0 0-2.282.819l-.922 1.597a1.875 1.875 0 0 0 .432 2.385l.84.692c.095.078.17.229.154.43a7.598 7.598 0 0 0 0 1.139c.015.2-.059.352-.153.43l-.841.692a1.875 1.875 0 0 0-.432 2.385l.922 1.597a1.875 1.875 0 0 0 2.282.818l1.019-.382c.115-.043.283-.031.45.082.312.214.641.405.985.57.182.088.277.228.297.35l.178 1.071c.151.904.933 1.567 1.85 1.567h1.844c.916 0 1.699-.663 1.85-1.567l.178-1.072c.02-.12.114-.26.297-.349.344-.165.673-.356.985-.57.167-.114.335-.125.45-.082l1.02.382a1.875 1.875 0 0 0 2.28-.819l.923-1.597a1.875 1.875 0 0 0-.432-2.385l-.84-.692c-.095-.078-.17-.229-.154-.43a7.614 7.614 0 0 0 0-1.139c-.016-.2.059-.352.153-.43l.84-.692c.708-.582.891-1.59.433-2.385l-.922-1.597a1.875 1.875 0 0 0-2.282-.818l-1.02.382c-.114.043-.282.031-.449-.083a7.49 7.49 0 0 0-.985-.57c-.183-.087-.277-.227-.297-.348l-.179-1.072a1.875 1.875 0 0 0-1.85-1.567h-1.843ZM12 15.75a3.75 3.75 0 1 0 0-7.5 3.75 3.75 0 0 0 0 7.5Z"/></svg></button></span></header>
 <div id="inst"></div>
 <main id="v-home"><p class="empty">Opening InuJar</p></main>
 
@@ -138,7 +139,7 @@ label.f+.pl{margin-top:16px}.pl{display:grid;grid-template-columns:36px minmax(0
 .ci{display:grid;grid-template-columns:minmax(0,1fr) 140px;gap:8px;align-items:center;padding:8px 0;border-bottom:1.5px solid var(--rule);font-weight:600}.ci input{margin:0;text-align:right}.ci small{display:block;color:var(--mute);font-size:12px;font-weight:500}
 .hint{font-size:12px;color:var(--warn);margin-top:4px;font-weight:600}.err{color:var(--warn);font-size:14px;min-height:20px;margin-top:8px;font-weight:600}
 .btns{display:grid;grid-template-columns:1fr 2fr;gap:8px;margin-top:16px}
-.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:26px;display:none;gap:16px;align-items:center;z-index:12;font-size:16px;font-weight:600;width:max-content;max-width:calc(100vw - 32px);line-height:1.3}.toast.on{display:flex}.toast button{flex:none}
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:light-dark(#141414,#333);color:#fff;padding:12px 16px;border-radius:26px;display:none;gap:16px;align-items:center;z-index:12;font-size:16px;font-weight:600;width:max-content;max-width:calc(100vw - 32px);line-height:1.3}.toast.on{display:flex}.toast button{flex:none}
 .toast button{background:none;border:0;color:var(--hi);font-weight:800;min-height:36px;cursor:pointer}
 </style>
 <nav class="nav" id="tabs" aria-label="Main"><div class="tg" id="tg"><button class="tab" data-v="home" aria-current="page"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M11.1 2.9a1.5 1.5 0 0 1 1.8 0l7.5 5.7c.38.29.6.73.6 1.2V19a2.5 2.5 0 0 1-2.5 2.5H15V16a1.5 1.5 0 0 0-1.5-1.5h-3A1.5 1.5 0 0 0 9 16v5.5H5.5A2.5 2.5 0 0 1 3 19V9.8c0-.47.22-.91.6-1.2z"/></svg><span>Home</span></button><button class="tab" data-v="plan"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M8 2a1.2 1.2 0 0 1 1.2 1.2V4h5.6v-.8a1.2 1.2 0 1 1 2.4 0V4h.8a3 3 0 0 1 3 3v1.6H3V7a3 3 0 0 1 3-3h.8v-.8A1.2 1.2 0 0 1 8 2zM3 10.6h18V18.500a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3zM16.350 14.350a1.150 1.150 0 0 0-1.630-1.630L11 16.450l-1.720-1.720a1.150 1.150 0 0 0-1.630 1.630l2.540 2.530a1.150 1.150 0 0 0 1.620 0z"/></svg><span>Plan</span></button><button class="tab" data-v="log"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 1 1 0 19 9.5 9.5 0 0 1 0-19zM13.200 7.200a1.200 1.200 0 0 0-2.400 0V12c0 .350.150.680.410.900l3 2.600a1.200 1.200 0 1 0 1.580-1.800l-2.590-2.250z"/></svg><span>History</span></button><button class="tab" data-v="ask" id="t-ask" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M12 3c5.200 0 9.400 3.500 9.400 7.900s-4.200 7.900-9.400 7.900c-.900 0-1.800-.100-2.600-.300L5 20.900c-.600.400-1.400-.100-1.300-.800l.500-3.500C3.200 15.100 2.600 13.100 2.600 10.900 2.600 6.500 6.800 3 12 3zM7.800 9.700a1.250 1.250 0 1 0 0 2.500 1.250 1.250 0 0 0 0-2.500zM12 9.700a1.250 1.250 0 1 0 0 2.500 1.250 1.250 0 0 0 0-2.500zM16.200 9.700a1.250 1.250 0 1 0 0 2.500 1.250 1.250 0 0 0 0-2.500z"/></svg><span>Ask</span></button><div class="ind" id="ind" aria-hidden="true"></div></div><button class="payb" id="payb"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" aria-hidden="true"><path d="M10 3.500v13M3.500 10h13"/></svg>Payday</button></nav>
@@ -239,7 +240,7 @@ function insights(){
       if(num(a.bal)>pr.cap)out.push(['warn',`${a.name} is ${rm(num(a.bal)-pr.cap)} over the ${rm(pr.cap,0)} bonus cap. The excess earns only ${pr.base}%.`])}}
   const st=S.accounts.filter(a=>-daysTo(a.upd)>30);
   if(st.length)out.push(['warn',`${st.map(a=>a.name).join(', ')} not updated in over 30 days. Run a check-in.`]);
-  if(mode==='local'&&S.accounts.some(a=>num(a.bal))){let b=null;try{b=localStorage.getItem('eye-ledger-bk')}catch(e){}if(!b||-daysTo(b)>30)out.push(['warn',`Back up your data. It lives only on this device. Go to Plan, then Copy data.`])}
+  if(mode==='local'&&S.accounts.some(a=>num(a.bal))){let b=null;try{b=localStorage.getItem('eye-ledger-bk')}catch(e){}if(!b||-daysTo(b)>30)out.push(['warn',`Back up your data. It lives only on this device. Open Settings, then Copy my data.`])}
   const L=S.loan;if(L&&S.plan.net){const h=num(L.inst)+num(L.maint),r=h/S.plan.net*100;out.push([r>50?'warn':'',`Once the loan is fully disbursed, housing costs ${rm(h)} a month, ${r.toFixed(1)}% of take-home pay.`])}
   return out.sort((a,b)=>(b[0]==='warn')-(a[0]==='warn'));
 }
@@ -277,7 +278,7 @@ function renderHome(){
     <details><summary>Loan details</summary><div class="kv"><div><small>Bank</small><b>${esc(L.bank)}</b></div><div><small>Rate</small><b>${esc(L.rate)}% · ${esc(L.years)} yrs</b></div>
     <div><small>Loan</small><b class="num">${rm(num(L.principal),0)}</b></div><div><small>MRTA</small><b class="num">${rm(num(L.mrta),0)}</b></div>
     <div><small>Instalment</small><b class="num">${rm(num(L.inst),0)}</b></div><div><small>Maintenance</small><b class="num">${rm(num(L.maint))}</b></div></div></details></div>`:'';
-  el.innerHTML=`<section class="hero"><p class="k">Liquid savings</p><h1 class="num">${rm(tot,0)}</h1><p class="verdict">${fresh?'Moving in? Go to <mark>Plan</mark>, scroll to Backup and paste your data.':top}</p>
+  el.innerHTML=`<section class="hero"><p class="k">Liquid savings</p><h1 class="num">${rm(tot,0)}</h1><p class="verdict">${fresh?'Moving in? Open <mark>Settings</mark> at the top and paste your data.':top}</p>
     <div class="bar">${bs.map(b=>`<i style="width:${tot?bTotal(b.id)/tot*100:0}%;background:${BC[b.id]||'var(--mute)'}"></i>`).join('')}</div>
     <div class="hrow"><button class="btn" id="checkin">Monthly check-in</button></div></section>
     <div class="tiles">${tiles}</div>${todo?`<h2 class="sec">Do next</h2><div class="todo">${todo}</div>`:''}${loan}`;
@@ -340,9 +341,6 @@ function renderPlan(){
   <div class="card"><h2>Savings each month</h2><p class="mute" style="margin:0;font-size:14px">Name, the account it goes into, and RM a month.</p>${D.plan.contrib.map((c,i)=>`<div class="crow"><input data-p="plan.contrib.${i}.label" value="${esc(c.label)}" aria-label="Name"><button class="x" data-act="rm-c" data-i="${i}" aria-label="Remove ${esc(c.label)}">×</button><select data-p="plan.contrib.${i}.acct" aria-label="Into account">${opts(c.acct)}</select><input inputmode="decimal" data-p="plan.contrib.${i}.amt" data-n="1" value="${esc(c.amt)}" aria-label="RM a month"></div>`).join('')}<button class="btn add" data-act="add-c">Add a saving</button></div>
   <div class="card"><h2>Fixed costs</h2><div class="fh" aria-hidden="true"><span>Name</span><span>RM a month</span></div>${D.plan.fixed.map((f,i)=>`<div class="prow"><input data-p="plan.fixed.${i}.label" value="${esc(f.label)}" aria-label="Name"><input inputmode="decimal" data-p="plan.fixed.${i}.amt" data-n="1" value="${esc(f.amt)}" aria-label="Amount"><button class="x" data-act="rm-f" data-i="${i}" aria-label="Remove">×</button></div>`).join('')}<button class="btn add" data-act="add-f">Add a cost</button></div>
   <div class="card"><h2>Goals</h2>${D.buckets.map((b,i)=>b.id==='long'?'':`<div class="grow"><label class="fl">Goal<input data-p="buckets.${i}.name" value="${esc(b.name)}"></label><label class="fl">Target (RM)<input inputmode="decimal" data-p="buckets.${i}.target" data-n="1" value="${esc(b.target)}"></label><label class="fl">Needed by<input type="month" data-p="buckets.${i}.due" value="${esc(b.due||'')}"></label><div class="gs"><span class="meta" id="gh${i}"></span><span class="ga" id="ga${i}"></span></div></div>`).join('')}<button class="btn add" data-act="add-g">Add a goal</button></div>
-  <div class="card"><h2>Appearance</h2><div class="seg" role="group" aria-label="Appearance">${[['auto','Auto'],['light','Light'],['dark','Dark']].map(([k,l])=>`<button type="button" data-mode-set="${k}" aria-pressed="${themeMode===k}">${l}</button>`).join('')}</div><p class="mute" style="margin:8px 0 0;font-size:14px">Auto follows your phone's setting.</p></div>
-  ${mode==='local'?`<div class="card"><h2>App version</h2><p class="mute" style="margin:0 0 12px;font-size:14px">You have version ${VER}. New versions install when you reopen the app.</p><button type="button" class="btn" data-act="upd">Check for updates</button></div>`:''}
-  <div class="card"><h2>Backup</h2><p class="mute" style="margin:0 0 8px;font-size:14px">Copy your data to move it to another device or version. Paste a copy to restore it.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-act="exp">Copy data</button><button class="btn" data-act="imp">Paste data</button></div><textarea id="impt" rows="3" placeholder="Paste copied data here, then tap Paste data" aria-label="Backup data" style="margin-top:12px"></textarea></div>
   <div class="savebar"><button class="btn" data-act="discard">Discard</button><button class="btn pri" data-act="save-plan">Save plan</button></div>`;
   psum();goalHints();enhance(el);
 }
@@ -442,19 +440,29 @@ $('#v-plan').addEventListener('click',e=>{const b=e.target.closest('[data-act]')
   if(a==='rm-g'){D.buckets.splice(i,1);planDirty=true;renderPlan()}
   if(a==='use-g'){const b=D.buckets[i],g=gNeed(b);if(!g||!g.need)return;const delta=g.need-gPlan(b.id),ix=D.plan.contrib.findIndex(c=>{const x=acct(c.acct);return x&&x.bucket===b.id});
     if(ix>=0)D.plan.contrib[ix].amt=Math.max(0,r2(num(D.plan.contrib[ix].amt)+delta));else{const x=S.accounts.find(q=>q.bucket===b.id);if(!x)return;D.plan.contrib.push({label:b.name,amt:r2(delta),acct:x.id})}planDirty=true;renderPlan()}
-  if(a==='exp'){const t=JSON.stringify(S);try{localStorage.setItem('eye-ledger-bk',today())}catch(e){}navigator.clipboard.writeText(t).then(()=>toast('Data copied'),()=>{$('#impt').value=t;toast('Copy the text in the box')})}
-  if(a==='imp'){let d;try{d=JSON.parse($('#impt').value)}catch(e){return toast('That is not valid InuJar data')}if(!d||!Array.isArray(d.accounts)||!Array.isArray(d.buckets)||!d.plan)return toast('That is not valid InuJar data');planDirty=false;commit(x=>{for(const k of Object.keys(x))delete x[k];Object.assign(x,d)},'Data restored')}
-  if(a==='upd'){b.disabled=true;checkUpdate(true).finally(()=>{b.disabled=false})}
   if(a==='discard'){planDirty=false;renderPlan();toast('Changes discarded')}
   if(a==='save-plan'){const d=clone(D);planDirty=false;commit(s=>{s.plan=d.plan;s.buckets=d.buckets;const ids=new Set(d.buckets.map(b=>b.id));s.accounts=s.accounts.filter(a=>ids.has(a.bucket)||num(a.bal)!==0);
     for(const b of d.buckets)if(b.id!=='long'&&!s.accounts.some(a=>a.bucket===b.id))s.accounts.push({id:'a-'+b.id,name:b.name,bucket:b.id,bal:0,upd:today(),note:''});
     s.plan.contrib=s.plan.contrib.filter(c=>s.accounts.some(a=>a.id===c.acct))},'Plan saved')}});
 
-const isDark=()=>{const r=document.documentElement,m=r.dataset.mode||r.dataset.theme;return m?m==='dark':matchMedia('(prefers-color-scheme: dark)').matches};
-function paintMode(){const d=isDark(),b=$('#tbtn');b.dataset.now=d?'dark':'light';b.setAttribute('aria-label',d?'Switch to light mode':'Switch to dark mode');for(const x of document.querySelectorAll('[data-mode-set]'))x.setAttribute('aria-pressed',x.dataset.modeSet===themeMode)}
-$('#tbtn').addEventListener('click',()=>{setMode(isDark()?'light':'dark');paintMode()});
-$('#v-plan').addEventListener('click',e=>{const b=e.target.closest('[data-mode-set]');if(b){setMode(b.dataset.modeSet);paintMode()}});
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change',paintMode);new MutationObserver(paintMode).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});paintMode();
+function openSettings(){
+  const has=S&&S.accounts.some(a=>num(a.bal));
+  $('#sheet').innerHTML=`<div class="pkh"><h3 id="sett">Settings</h3><button class="ib" type="button" data-set="x" aria-label="Close">${ICO('<path d="M6 6l12 12M18 6 6 18"/>')}</button></div>
+  <section class="st"><h4>Appearance</h4><p>Auto follows your phone.</p><div class="seg" role="group" aria-label="Appearance">${[['auto','Auto'],['light','Light'],['dark','Dark']].map(([k,l])=>`<button type="button" data-mode-set="${k}" aria-pressed="${themeMode===k}">${l}</button>`).join('')}</div></section>
+  <section class="st"><h4>Backup</h4><p>${mode==='local'?'Your data is only on this device. Copy it once a month and keep it in a locked note.':'Copy your data to keep it safe or move it to another device.'}</p><button type="button" class="btn" data-set="exp"${has?'':' disabled'}>Copy my data</button>
+  <label class="f" for="impt">Restore from a copy</label><textarea id="impt" rows="3" placeholder="Paste your copied data here"></textarea><button type="button" class="btn" data-set="imp">Restore</button><p style="margin-top:8px">Restoring replaces everything in InuJar.</p></section>
+  ${mode==='local'?`<section class="st sv"><div><h4>App version ${VER}</h4><p>Updates when you reopen the app.</p></div><button type="button" class="btn" data-set="upd">Check now</button></section>`:''}`;
+  $('#scrim').classList.add('on');$('#sheet').scrollTop=0;$('#sheet [data-set=x]').focus({preventScroll:true});
+}
+$('#setb').addEventListener('click',openSettings);
+$('#sheet').addEventListener('click',e=>{
+  const t=e.target.closest('[data-mode-set]');if(t){setMode(t.dataset.modeSet);for(const x of $('#sheet').querySelectorAll('[data-mode-set]'))x.setAttribute('aria-pressed',x===t);return}
+  const b=e.target.closest('[data-set]');if(!b)return;const a=b.dataset.set;
+  if(a==='x'){close();$('#setb').focus({preventScroll:true})}
+  if(a==='exp'){const t=JSON.stringify(S),ok=()=>{try{localStorage.setItem('eye-ledger-bk',today())}catch(x){}toast('Data copied');renderHome()};navigator.clipboard.writeText(t).then(ok,()=>{const q=$('#impt');q.value=t;q.focus();q.select();toast('Copy the text in the box')})}
+  if(a==='imp'){const raw=$('#impt').value.trim();if(!raw)return toast('Paste your copied data first');let d;try{d=JSON.parse(raw)}catch(x){return toast('That is not valid InuJar data')}if(!d||!Array.isArray(d.accounts)||!Array.isArray(d.buckets)||!d.plan)return toast('That is not valid InuJar data');planDirty=false;commit(x=>{for(const k of Object.keys(x))delete x[k];Object.assign(x,d)},'Data restored');close()}
+  if(a==='upd'){b.disabled=true;checkUpdate(true).finally(()=>{b.disabled=false})}
+});
 {let last=scrollY,acc=0;const nav=on=>document.body.classList.toggle('navoff',!on);
 addEventListener('scroll',()=>{const max=document.documentElement.scrollHeight-innerHeight,y=Math.max(0,Math.min(scrollY,max)),d=y-last;last=y;
   if(y<24){acc=0;return nav(true)}if(!d)return;acc=Math.sign(d)===Math.sign(acc)?acc+d:d;if(acc>12)nav(false);else if(acc<-12)nav(true)},{passive:true});
@@ -508,7 +516,7 @@ Question: `;
   busy=false;renderChat();
 }
 
-const VER=10;
+const VER=11;
 /* Updates: compare with version.json when the app opens or comes back. Refresh by itself unless something is being edited. */
 async function checkUpdate(ask){
   if(mode!=='local'||!/^http/.test(location.protocol))return;

@@ -6,7 +6,7 @@ It is a single static `index.html` with no build step.
 
 ## Data
 
-On the web, data is saved in this browser only (localStorage). Nothing is sent to a server, and no personal data is stored in this repo. Use **Plan > Backup** to copy the data and paste it into another device or browser.
+On the web, data is saved in this browser only (localStorage). Nothing is sent to a server, and no personal data is stored in this repo. Use **Settings > Backup** to copy the data and paste it into another device or browser.
 
 ## Install as an app
 

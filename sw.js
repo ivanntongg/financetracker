@@ -1,5 +1,5 @@
 // InuJar service worker: the app opens offline, and updates arrive on the next launch.
-const CACHE = 'inujar-v10';
+const CACHE = 'inujar-v11';
 const SHELL = ['/', '/index.html', '/manifest.webmanifest', '/icons/icon-32.png', '/icons/icon-96.png', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
