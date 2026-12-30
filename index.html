@@ -130,13 +130,14 @@ label.f+.pl{margin-top:16px}.pl{display:grid;grid-template-columns:36px minmax(0
 .ci{display:grid;grid-template-columns:minmax(0,1fr) 140px;gap:8px;align-items:center;padding:8px 0;border-bottom:1.5px solid var(--rule);font-weight:600}.ci input{margin:0;text-align:right}.ci small{display:block;color:var(--mute);font-size:12px;font-weight:500}
 .hint{font-size:12px;color:var(--warn);margin-top:4px;font-weight:600}.err{color:var(--warn);font-size:14px;min-height:20px;margin-top:8px;font-weight:600}
 .btns{display:grid;grid-template-columns:1fr 2fr;gap:8px;margin-top:16px}
-.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:999px;display:none;gap:16px;align-items:center;z-index:12;font-size:16px;font-weight:600;max-width:92vw}.toast.on{display:flex}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:26px;display:none;gap:16px;align-items:center;z-index:12;font-size:16px;font-weight:600;width:max-content;max-width:calc(100vw - 32px);line-height:1.3}.toast.on{display:flex}.toast button{flex:none}
 .toast button{background:none;border:0;color:var(--hi);font-weight:800;min-height:36px;cursor:pointer}
 </style>
 <nav class="nav" id="tabs"><button class="tab" data-v="home" aria-current="page">Home</button><button class="tab" data-v="plan">Plan</button><button class="tab" data-v="log">History</button><button class="tab" data-v="ask" id="t-ask" hidden>Ask</button><button class="payb" id="payb">+ Payday</button></nav>
 <div class="scrim" id="scrim"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
 <style>
 .nat{display:none!important}
+.aft{margin:8px 0 0;font-size:14px;font-weight:700;min-height:21px}#sheet .seg button{font-size:14px;padding:0 4px}
 .pick{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:50px;margin-top:8px;padding:8px 14px;border:1.5px solid var(--line);border-radius:14px;background:var(--field);color:var(--ink);font-size:16px;font-weight:600;text-align:left;cursor:pointer;transition:background-color .12s}
 .pick span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pick svg{flex:none;color:var(--mute)}.pick.none span{color:var(--mute);font-weight:500}
 .pick:active{background:var(--fill)}
@@ -343,7 +344,7 @@ function renderLog(){
   const L=(S.log||[]).map((e,i)=>({...e,i})).sort((a,b)=>b.t.localeCompare(a.t)||b.i-a.i).slice(0,200);
   let day='',h='';
   for(const e of L){if(e.t!==day){day=e.t;h+=`<p class="day">${esc(nice(e.t))}</p>`}const a=acct(e.a),v=num(e.amt);
-    h+=`<div class="lg"><span>${esc(a?a.name:e.a)}<br><small>${esc(e.note||(e.k==='set'?'Balance updated':'Deposit'))}</small></span><span class="r"><b class="num ${v>0?'up':v<0?'dn':''}">${v>0?'+':''}${rm(v)}</b><br><small class="num">${e.bal!=null?rm(num(e.bal)):''}</small></span></div>`}
+    h+=`<div class="lg"><span>${esc(a?a.name:e.a)}<br><small>${esc(e.note||(e.k==='set'?'Balance updated':v<0?'Withdrawal':'Deposit'))}</small></span><span class="r"><b class="num ${v>0?'up':v<0?'dn':''}">${v>0?'+':''}${rm(v)}</b><br><small class="num">${e.bal!=null?rm(num(e.bal)):''}</small></span></div>`}
   el.innerHTML=`<div class="vh"><h1>History</h1><p>Every balance change, newest first.</p></div>${h||'<p class="empty">Nothing logged yet.</p>'}`;
 }
 
@@ -369,13 +370,16 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#pk').open)clos
 
 function editAcct(id){const a=acct(id);let m='set';
   sheet(`<h3>${esc(a.name)}</h3><p class="mute">Now ${rm(num(a.bal))} · updated ${esc(ago(a.upd))}</p>
-  <div class="seg"><button id="m-set" aria-pressed="true">Set balance</button><button id="m-add" aria-pressed="false">Add or withdraw</button></div>
-  <label class="f"><span id="e-l">New balance (RM)</span><input id="e-v" inputmode="decimal" value="${num(a.bal).toFixed(2)}"></label>
+  <div class="seg"><button id="m-set" aria-pressed="true">Set balance</button><button id="m-add" aria-pressed="false">Add</button><button id="m-out" aria-pressed="false">Withdraw</button></div>
+  <label class="f"><span id="e-l">New balance (RM)</span><input id="e-v" inputmode="decimal" value="${num(a.bal).toFixed(2)}"></label><p class="aft" id="e-p" role="status"></p>
   <label class="f">Date<input id="e-d" type="date" value="${today()}"></label><label class="f">Note<input id="e-n" placeholder="e.g. Interest, bonus, withdrawal"></label>`,()=>{
-    const raw=$('#e-v').value.trim();if(!raw)return 'Enter an amount.';const v=num(raw),d=$('#e-d').value||today(),n=$('#e-n').value.trim();
-    commit(s=>{const x=s.accounts.find(q=>q.id===id),old=num(x.bal);x.bal=r2(m==='set'?v:old+v);x.upd=d;(s.log=s.log||[]).push({t:d,a:id,k:m,amt:r2(x.bal-old),bal:x.bal,note:n})},`${a.name} updated`)});
-  const sw=k=>{m=k;$('#m-set').setAttribute('aria-pressed',k==='set');$('#m-add').setAttribute('aria-pressed',k==='add');$('#e-l').textContent=k==='set'?'New balance (RM)':'Amount (RM, use minus to withdraw)';$('#e-v').value=k==='set'?num(a.bal).toFixed(2):''};
-  $('#m-set').onclick=()=>sw('set');$('#m-add').onclick=()=>sw('add');
+    const raw=$('#e-v').value.trim();if(!raw)return 'Enter an amount.';const v=Math.abs(num(raw)),d=$('#e-d').value||today(),n=$('#e-n').value.trim(),old=num(a.bal);
+    if(m!=='set'&&!v)return 'Enter an amount.';if(m==='out'&&v>old+.004)return `${a.name} only has ${rm(old)}.`;
+    const nb=r2(m==='set'?v:m==='add'?old+v:old-v);
+    commit(s=>{const x=s.accounts.find(q=>q.id===id);x.bal=nb;x.upd=d;(s.log=s.log||[]).push({t:d,a:id,k:m==='set'?'set':'add',amt:r2(nb-old),bal:nb,note:n})},m==='out'?`${rm(v)} withdrawn from ${a.name}`:m==='add'?`${rm(v)} added to ${a.name}`:`${a.name} updated`)});
+  const old=num(a.bal),prev2=()=>{const v=Math.abs(num($('#e-v').value));$('#e-p').textContent=m==='set'||!v?'':m==='out'&&v>old+.004?`Only ${rm(old)} available`:`New balance ${rm(m==='add'?old+v:old-v)}`};
+  const sw=k=>{m=k;for(const q of ['set','add','out'])$('#m-'+q).setAttribute('aria-pressed',q===k);$('#e-l').textContent={set:'New balance (RM)',add:'Amount to add (RM)',out:'Amount to withdraw (RM)'}[k];$('#e-v').value=k==='set'?old.toFixed(2):'';$('#e-n').placeholder={set:'e.g. Interest, correction',add:'e.g. Bonus, angpao',out:'e.g. Flight tickets, deposit'}[k];$('#err').textContent='';prev2();$('#e-v').focus()};
+  for(const q of ['set','add','out'])$('#m-'+q).onclick=()=>sw(q);$('#e-v').oninput=prev2;
 }
 
 function payday(){
@@ -449,7 +453,7 @@ Question: `;
   busy=false;renderChat();
 }
 
-const VER=6;
+const VER=7;
 /* Updates: compare with version.json when the app opens or comes back. Refresh by itself unless something is being edited. */
 async function checkUpdate(ask){
   if(mode!=='local'||!/^http/.test(location.protocol))return;
