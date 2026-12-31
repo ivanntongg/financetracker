@@ -51,9 +51,9 @@ mark{background:var(--hi);color:#111;padding:0 .18em;border-radius:6px;box-decor
 .tr{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}.tbtn{width:44px;height:44px;flex:none;display:grid;place-items:center;border:0;border-radius:50%;background:var(--panel);cursor:pointer}
 .tbtn svg{transition:transform .4s cubic-bezier(.34,1.56,.64,1)}.tbtn:active svg{transform:rotate(60deg)}
 .st{padding:20px 0;border-top:1.5px solid var(--rule)}.st:first-of-type{border-top:0;padding-top:8px}.st:last-child{padding-bottom:4px}.st h4{margin:0 0 4px;font-size:16px;font-weight:800}.st p{margin:0;font-size:14px;color:var(--mute)}.st .btn{width:100%;margin-top:12px}.st .seg{margin:12px 0 8px}.sv{display:flex;align-items:center;justify-content:space-between;gap:16px}.sv .btn{width:auto;flex:none;margin:0}
-.brand{display:inline-flex;align-items:center;gap:12px}.brand img{display:block;border-radius:10px}.brand b{display:block;font-size:20px;font-weight:800;line-height:1.1;letter-spacing:-.02em}.brand #sync{font-size:12px;white-space:nowrap}@media(max-width:350px){#asof{display:none}}
+.brand{display:inline-flex;align-items:center;gap:12px}.brand img{display:block;border-radius:10px}.brand b{display:block;font-size:20px;font-weight:800;line-height:1.1;letter-spacing:-.02em}.brand #sync{font-size:12px;white-space:nowrap}
 #sync{display:inline-flex;align-items:center;gap:8px;color:var(--mute)}#sync::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--mute)}
-#sync.ok::before{background:#2fbf6a}#sync.bad::before{background:var(--warn)}
+#sync:not(.bad){display:none}#sync.bad::before{background:var(--warn)}.wh{display:grid;gap:8px;margin:0;font-size:16px}.wh div{display:flex;justify-content:space-between;gap:16px}.wh dt{color:var(--mute);font-weight:500}.wh dd{margin:0;font-weight:700;text-align:right}
 .hero{padding:24px 0 8px}.hero .k{font-size:16px;color:var(--mute);margin:0 0 4px;font-weight:600}
 .hero h1{font-size:clamp(52px,15vw,84px)}
 .verdict{font-size:clamp(20px,5.4vw,24px);font-weight:700;line-height:1.3;margin:16px 0 16px;letter-spacing:-.01em}
@@ -78,7 +78,7 @@ mark{background:var(--hi);color:#111;padding:0 .18em;border-radius:6px;box-decor
 .empty{padding:70px 0;text-align:center;color:var(--mute);font-weight:600}
 </style>
 <div class="app">
-<header class="top"><span class="brand"><img src="icons/icon-96.png" width="44" height="44" alt=""><span><b>InuJar</b><span id="sync">Connecting</span></span></span><span class="tr"><span id="asof" class="mute"></span><button class="tbtn" id="setb" type="button" aria-label="Settings" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M11.078 2.25c-.917 0-1.699.663-1.85 1.567L9.05 4.889c-.02.12-.115.26-.297.348a7.493 7.493 0 0 0-.986.57c-.166.115-.334.126-.45.083L6.3 5.508a1.875 1.875 0 0 0-2.282.819l-.922 1.597a1.875 1.875 0 0 0 .432 2.385l.84.692c.095.078.17.229.154.43a7.598 7.598 0 0 0 0 1.139c.015.2-.059.352-.153.43l-.841.692a1.875 1.875 0 0 0-.432 2.385l.922 1.597a1.875 1.875 0 0 0 2.282.818l1.019-.382c.115-.043.283-.031.45.082.312.214.641.405.985.57.182.088.277.228.297.35l.178 1.071c.151.904.933 1.567 1.85 1.567h1.844c.916 0 1.699-.663 1.85-1.567l.178-1.072c.02-.12.114-.26.297-.349.344-.165.673-.356.985-.57.167-.114.335-.125.45-.082l1.02.382a1.875 1.875 0 0 0 2.28-.819l.923-1.597a1.875 1.875 0 0 0-.432-2.385l-.84-.692c-.095-.078-.17-.229-.154-.43a7.614 7.614 0 0 0 0-1.139c-.016-.2.059-.352.153-.43l.84-.692c.708-.582.891-1.59.433-2.385l-.922-1.597a1.875 1.875 0 0 0-2.282-.818l-1.02.382c-.114.043-.282.031-.449-.083a7.49 7.49 0 0 0-.985-.57c-.183-.087-.277-.227-.297-.348l-.179-1.072a1.875 1.875 0 0 0-1.85-1.567h-1.843ZM12 15.75a3.75 3.75 0 1 0 0-7.5 3.75 3.75 0 0 0 0 7.5Z"/></svg></button></span></header>
+<header class="top"><span class="brand"><img src="icons/icon-96.png" width="44" height="44" alt=""><span><b>InuJar</b><span id="sync">Connecting</span></span></span><span class="tr"><button class="tbtn" id="setb" type="button" aria-label="Settings" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M11.078 2.25c-.917 0-1.699.663-1.85 1.567L9.05 4.889c-.02.12-.115.26-.297.348a7.493 7.493 0 0 0-.986.57c-.166.115-.334.126-.45.083L6.3 5.508a1.875 1.875 0 0 0-2.282.819l-.922 1.597a1.875 1.875 0 0 0 .432 2.385l.84.692c.095.078.17.229.154.43a7.598 7.598 0 0 0 0 1.139c.015.2-.059.352-.153.43l-.841.692a1.875 1.875 0 0 0-.432 2.385l.922 1.597a1.875 1.875 0 0 0 2.282.818l1.019-.382c.115-.043.283-.031.45.082.312.214.641.405.985.57.182.088.277.228.297.35l.178 1.071c.151.904.933 1.567 1.85 1.567h1.844c.916 0 1.699-.663 1.85-1.567l.178-1.072c.02-.12.114-.26.297-.349.344-.165.673-.356.985-.57.167-.114.335-.125.45-.082l1.02.382a1.875 1.875 0 0 0 2.28-.819l.923-1.597a1.875 1.875 0 0 0-.432-2.385l-.84-.692c-.095-.078-.17-.229-.154-.43a7.614 7.614 0 0 0 0-1.139c-.016-.2.059-.352.153-.43l.84-.692c.708-.582.891-1.59.433-2.385l-.922-1.597a1.875 1.875 0 0 0-2.282-.818l-1.02.382c-.114.043-.282.031-.449-.083a7.49 7.49 0 0 0-.985-.57c-.183-.087-.277-.227-.297-.348l-.179-1.072a1.875 1.875 0 0 0-1.85-1.567h-1.843ZM12 15.75a3.75 3.75 0 1 0 0-7.5 3.75 3.75 0 0 0 0 7.5Z"/></svg></button></span></header>
 <div id="inst"></div>
 <main id="v-home"><p class="empty">Opening InuJar</p></main>
 
@@ -204,6 +204,12 @@ textarea{resize:none!important}
 .hd{flex:none;display:grid;place-items:center;width:44px;height:48px;border:0;background:none;color:var(--mute);cursor:grab;touch-action:none;border-radius:14px}.mcn{flex:1;min-width:0;display:flex;align-items:center;gap:12px;min-height:48px;border:0;background:none;text-align:left;font-size:16px;font-weight:700;padding:0;cursor:pointer}.sx .mcn{padding-left:16px;cursor:default}.mcn span{overflow-wrap:anywhere}.ey{background:none}.off .ey{color:var(--mute)}
 .sw{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.sw button{display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:14px;background:var(--c);color:#111;cursor:pointer}.sw svg{visibility:hidden}.sw [aria-pressed=true]{box-shadow:0 0 0 2px var(--bg),0 0 0 4.500px var(--ink)}.sw [aria-pressed=true] svg{visibility:visible}
 .sl{margin:16px 0 0;font-size:14px;color:var(--mute);font-weight:600}.cshow{display:flex;align-items:center;gap:4px;margin-top:16px;font-size:16px;font-weight:600;cursor:pointer}
+.ferr{margin:8px 0 0;font-size:14px;font-weight:700;color:var(--warn)}.ferr:empty{display:none}[aria-invalid=true]{border-color:var(--warn)!important;box-shadow:0 0 0 1.5px var(--warn)}.tint .ferr,.bare>.ferr{padding:0 4px}.bare>.ferr{color:var(--warn)}.grow .ferr{grid-column:1/-1}.card.tint>.ferr{margin:0 0 8px}
+.warnb{display:grid;gap:4px;margin-top:16px;padding:16px;border-radius:18px;background:var(--house);color:#111;font-size:14px;font-weight:600}.warnb[hidden]{display:none}.warnb b{font-size:16px;font-weight:800}.btns.flip{grid-template-columns:2fr 1fr}
+.pov{grid-column:1/-1;justify-self:center;margin:0;padding:8px 16px;border-radius:99px;background:#cf1322;color:#fff;font-size:14px;font-weight:700;box-shadow:0 6px 20px rgb(0 0 0/.18)}.pov[hidden]{display:none}
+.vsg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}.vs{display:grid;gap:2px;align-content:start;padding:16px;border-radius:20px;background:var(--panel)}.vs+.vs{background:var(--hi);color:#111}.vs b{font-size:22px;font-weight:800;letter-spacing:-.02em}.vs small{font-size:12px;font-weight:600;color:var(--mute)}.vs+.vs small{color:rgb(17 17 17/.78)}
+.pt1{padding-left:0}#ptl{margin-top:16px}
+.brk .nav,.brk #setb,.brk #sync{display:none}.dmg{display:grid;gap:12px;padding-bottom:40px}.dmg h1{margin:24px 0 0;font-size:36px;line-height:1.05;letter-spacing:-.03em}.dmg>p{margin:0;font-size:16px}.dmg h2{margin:16px 0 0;font-size:18px}.dmg .ver{margin:0}.dmq{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}.dmq .btn{font-size:14px;padding:0 8px;min-height:48px}
 .lock{overflow:hidden}.app-mode,.app-mode body{touch-action:pan-x pan-y}
 .loan summary{display:flex;align-items:center;justify-content:space-between;min-height:44px}.loan summary::-webkit-details-marker{display:none}.loan summary::after{content:"";width:9px;height:9px;margin-right:4px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .15s}.loan details[open] summary::after{transform:rotate(-135deg)}
 </style>
@@ -220,6 +226,18 @@ const pad=n=>String(n).padStart(2,'0');
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
 const num=v=>{const n=parseFloat(String(v??'').replace(/[^0-9.\-]/g,''));return isFinite(n)?n:0};
 const r2=n=>Math.round(n*100)/100;
+/* Amounts: refuse anything that isn't plainly a number, rather than guessing. */
+function moneyErr(v,req){v=String(v).trim();if(!v)return req?'Enter a balance, or 0 if it is empty.':'';if(/^(rm)?\s*-/i.test(v))return "Amounts can't be negative.";
+  if(!/\d/.test(v)||!/^(rm)?\s*(\d{1,3}(,\d{3})+|\d*)(\.\d*)?$/i.test(v))return 'Enter an amount like 1234.50.';return num(v)>=1e8?'That looks too big. Check the amount.':''}
+function badMoney(box,all){for(const i of box.querySelectorAll('input[inputmode=decimal]')){if(!all&&!i.offsetParent)continue;const m=moneyErr(i.value,'req' in i.dataset);if(m){fieldErr(i,m);return i}}return null}
+function fieldErr(i,m){i.setAttribute('aria-invalid','true');const at=i.closest('.f,.fl,.nets,.ci,.pl,.prow,.crow')||i;if(!at.nextElementSibling?.classList.contains('ferr'))at.insertAdjacentHTML('afterend',`<p class="ferr" role="alert">${esc(m)}</p>`)}
+document.addEventListener('input',e=>{const i=e.target;if(i.id==='impt'){i.removeAttribute('aria-invalid');const n=i.nextElementSibling;if(n&&n.classList.contains('ferr'))n.remove();return}if(i.getAttribute&&i.getAttribute('aria-invalid')){i.removeAttribute('aria-invalid');const at=i.closest('.f,.fl,.nets,.ci,.pl,.prow,.crow')||i,n=at.nextElementSibling;if(n&&n.classList.contains('ferr'))n.remove()}},true);
+/* Returns usable data, or null if any part the app relies on is missing. */
+function valid(o){const t=v=>typeof v==='string'&&v,A=Array.isArray;
+  if(!o||typeof o!=='object'||!A(o.accounts)||!o.accounts.length||!A(o.buckets)||!o.buckets.length||!o.plan||typeof o.plan!=='object')return null;
+  if(!o.buckets.every(b=>b&&t(b.id)&&t(b.name))||!o.accounts.every(a=>a&&t(a.id)&&t(a.name)&&a.bal!==null&&a.bal!==''&&isFinite(Number(a.bal))&&o.buckets.some(b=>b.id===a.bucket)))return null;
+  for(const a of o.accounts)a.bal=Number(a.bal);for(const k of ['contrib','fixed'])if(!A(o.plan[k]))o.plan[k]=[];if(!A(o.log))o.log=[];if(!A(o.promos))o.promos=[];if('archive' in o&&!A(o.archive))o.archive=[];return o}
+const parse=j=>{try{return valid(JSON.parse(j))}catch(e){return null}};
 const rm=(n,d=2)=>(n<0?'-':'')+'RM'+Math.abs(Number(n)).toLocaleString('en-MY',{minimumFractionDigits:d,maximumFractionDigits:d});
 const parseD=s=>{const [y,m,d]=String(s||'').split('-').map(Number);return new Date(y||2000,(m||1)-1,d||1)};
 const daysTo=s=>Math.round((parseD(s)-parseD(today()))/864e5);
@@ -427,7 +445,7 @@ function renderPlan(){
   <div class="pane" id="pp1" role="tabpanel" aria-labelledby="pt1"><div class="card tint" style="--c:var(--lav)"><div class="fh" aria-hidden="true"><span>Name</span><span>RM a month</span></div>${D.plan.fixed.map((f,i)=>`<div class="prow"><input data-p="plan.fixed.${i}.label" value="${esc(f.label)}" aria-label="Name"><input inputmode="decimal" data-p="plan.fixed.${i}.amt" data-n="1" value="${esc(f.amt)}" aria-label="Amount"><button class="x" data-act="rm-f" data-i="${i}" aria-label="Remove">×</button></div>`).join('')}<button class="btn add" data-act="add-f">Add a cost</button></div></div>
   <div class="pane" id="pp2" role="tabpanel" aria-labelledby="pt2"><div class="card bare">${gOrder().map(([b,i,head])=>`${head?`<h3 class="gph">${esc(head)}</h3>`:''}<details class="ge tint" style="--c:${colOf(b.id)}" data-ge="${esc(b.id)}"${openGoal.has(b.id)?' open':''}><summary><span class="sgn"><b id="gn${i}"></b><small id="gs${i}"></small></span></summary><div class="grow"><label class="fl">Goal<input data-p="buckets.${i}.name" value="${esc(b.name)}"></label><label class="fl">Target (RM)<input inputmode="decimal" data-p="buckets.${i}.target" data-n="1" value="${esc(b.target)}"></label><label class="fl">Needed by<input type="month" data-p="buckets.${i}.due" value="${esc(b.due||'')}"></label>${canGroup(b)?`<label class="fl gp">Group (optional)<input data-p="buckets.${i}.group" maxlength="24" autocomplete="off" autocapitalize="words" placeholder="e.g. Gifts" value="${esc(b.group||'')}"></label>${b.group?'':dGroups().map(g=>`<button type="button" class="chip gpc" data-act="grp" data-i="${i}" data-g="${esc(g)}">Put in ${esc(g)}</button>`).join('')}`:''}<div class="gs"><span class="meta" id="gh${i}"></span><span class="ga" id="ga${i}"></span></div></div></details>`).join('')}<button class="btn add" data-act="add-g">Add a goal</button></div>${(S.archive||[]).length?`<div class="card"><h2>Archive</h2>${S.archive.map(z=>`<div class="arc"><div><b>${esc(z.name)}</b><small>${z.total?`${rm(z.total,0)}${z.target?' of '+rm(z.target,0):''} ${z.how}`:'Empty'} · closed ${esc(nice(z.at))}</small></div><div class="arb"><button class="btn" data-act="reopen" data-id="${esc(z.id)}" aria-label="Bring back ${esc(z.name)}">Bring back</button><button class="x" data-act="drop" data-id="${esc(z.id)}" aria-label="Delete ${esc(z.name)} from the archive">×</button></div></div>`).join('')}</div>`:''}
   </div></div></div>
-  <div class="savebar"><button class="btn" data-act="discard">Discard</button><button class="btn pri" data-act="save-plan">Save plan</button></div>`;
+  <div class="savebar"><p class="pov" id="pov" role="status" hidden></p><button class="btn" data-act="discard">Discard</button><button class="btn pri" data-act="save-plan">Save plan</button></div>`;
   psum();goalHints();enhance(el);pager();
 }
 const dGroups=()=>[...new Map(D.buckets.filter(b=>b.group&&tidy(b.group)).map(b=>[tidy(b.group).toLowerCase(),tidy(b.group)])).values()];
@@ -442,10 +460,16 @@ function goalHints(){D.buckets.forEach((b,i)=>{const h=$('#gh'+i);if(!h)return;c
   else{t=`Save ${rm(g.need,0)}/mo to reach it by ${g.due}${g.left>0?` (${g.left} mo)`:''}. You plan ${rm(m,0)}/mo.`;if(m<g.need){if(hasAcct)btn=`<button class="chip" data-act="use-g" data-i="${i}">Use ${rm(g.need,0)}</button>`;else t+=' Save the plan to link an account, then apply it.'}}
   if(!bk(b.id))btn+=`<button class="x" data-act="rm-g" data-i="${i}" aria-label="Remove goal">×</button>`;else if(canShut(b))btn+=`<button class="chip shut" data-act="shut-g" data-i="${i}" aria-label="Close ${esc(b.name)}">Close</button>`;
   h.textContent=t;$('#ga'+i).innerHTML=btn})}
+/* Unsaved plan edits survive closing the app, as long as the saved plan underneath hasn't changed. */
+const planBase=()=>JSON.stringify([S.plan,S.buckets]);
+function draft(){try{if(planDirty)localStorage.setItem('inujar-draft',JSON.stringify({b:planBase(),D}));else localStorage.removeItem('inujar-draft')}catch(e){}}
+function loadDraft(){try{const q=JSON.parse(localStorage.getItem('inujar-draft'));if(q&&q.D&&q.D.plan&&S&&q.b===planBase()&&JSON.stringify([q.D.plan,q.D.buckets])!==q.b){D=q.D;planDirty=true;return true}}catch(e){}return false}
 function psum(){
   $('#v-plan').classList.toggle('dirty',planDirty);
   const p=D.plan,fx=p.fixed.reduce((s,f)=>s+num(f.amt),0),sv=p.contrib.reduce((s,c)=>s+num(c.amt),0),left=num(p.net)-fx-sv;
   $('#psum').innerHTML=`<div class="sum big"><span>Left to spend<small>${num(p.net)?(sv/num(p.net)*100).toFixed(0):0}% of pay saved</small></span><span class="num ${left<800?'dn':''}">${rm(left)}</span></div>`;
+  const ov=$('#pov');if(ov){ov.hidden=left>=0;ov.textContent=left<0?`${rm(-left)} over your pay`:''}
+  draft();
   [rm(sv,0),rm(fx,0),String(D.buckets.filter(b=>b.id!=='long').length)].forEach((t,i)=>{const e=$('#pv'+i);if(e)e.textContent=t});
 }
 
@@ -458,23 +482,43 @@ function renderLog(){
   el.innerHTML=`<div class="vh"><h1>History</h1><p>Every balance change, newest first.</p></div>${h||'<p class="empty">Nothing logged yet.</p>'}`;
 }
 
-function render(){if($('#mg'))setTimeout(paintManage);$('#asof').textContent=S?'As of '+parseD(S.asOf||today()).toLocaleDateString('en-MY',{day:'numeric',month:'short'}):'';renderHome();if(!planDirty)renderPlan();renderLog()}
+function render(){if(broken)return renderBroken();if($('#mg'))setTimeout(paintManage);paintWhen();renderHome();if(!planDirty)renderPlan();renderLog()}
 
-function setSync(t,c){const s=$('#sync');s.textContent=t;s.className=c||''}
+/* The header only speaks up when something is wrong. Times live in Settings. */
+function setSync(t,c){const s=$('#sync');s.textContent=t;s.className=c||'';paintWhen()}
+let syncedAt=0;try{syncedAt=+localStorage.getItem('inujar-synced')||0}catch(e){}
+function stamp(){syncedAt=Date.now();try{localStorage.setItem('inujar-synced',syncedAt)}catch(e){}paintWhen()}
+const stampTxt=ms=>{const d=new Date(ms);return d.toLocaleDateString('en-MY',{day:'numeric',month:'short',year:'numeric'})+', '+d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}).replace(/\s/g,'').toLowerCase()};
+function paintWhen(){const el=$('#when');if(!el||!S)return;const live=mode==='live',on=live||meta().uid;
+  el.innerHTML=`<div><dt>${live?'Last saved':'Last synced'}</dt><dd>${on&&syncedAt?stampTxt(syncedAt):on?'Not yet':'Not signed in'}</dd></div><div><dt>Balances updated</dt><dd>${S.at?stampTxt(S.at):nice(S.asOf||today())}</dd></div>`}
 function persist(){
   setSync('Saving');const body=clone(S);
   saving=saving.then(async()=>{
-    if(ref){try{await ref.set(body)}catch(e){if(e&&e.code==='unavailable'){await new Promise(r=>setTimeout(r,700+Math.random()*900));await ref.set(body)}else throw e}setSync('Synced','ok')}
-    else{try{localStorage.setItem('eye-ledger',JSON.stringify(body))}catch(e){return setSync('Save failed. Storage is full','bad')}gen++;if(meta().uid)setMeta({dirty:true});paintSync();soon()}
+    if(ref){try{await ref.set(body)}catch(e){if(e&&e.code==='unavailable'){await new Promise(r=>setTimeout(r,700+Math.random()*900));await ref.set(body)}else throw e}stamp();setSync('Synced','ok')}
+    else{if(!store(body))return setSync('Save failed. Storage is full','bad');gen++;if(meta().uid)setMeta({dirty:true});paintSync();soon()}
   }).catch(e=>setSync('Save failed ('+((e&&e.code)||'error')+')','bad'));
 }
-function commit(fn,msg){prev=clone(S);fn(S);S.asOf=today();if(S.log&&S.log.length>600)S.log=S.log.slice(-600);render();persist();toast(msg,true)}
+let saveFail=false,broken=null;
+const FULL="Not saved. Your phone's storage is full. Free up some space and try again.";
+function store(o){const j=JSON.stringify(o),w=()=>localStorage.setItem('eye-ledger',j);try{w();return true}catch(e){}try{localStorage.setItem('inujar-points',JSON.stringify({...PT0(),list:points.slice(0,1)}));w();return true}catch(e){return false}}
+function commit(fn,msg){const was=clone(S);fn(S);S.asOf=today();S.at=Date.now();if(S.log&&S.log.length>600)S.log=S.log.slice(-600);
+  if(mode==='local'&&!store(S)){S=was;saveFail=true;render();toast(FULL);return false}
+  prev=was;keep(was);render();persist();toast(msg,true);return true}
+/* Restore points: the state before the first change of each day (last 7), plus the state before the last 3 restores. */
+let points=[],ptDirty=false,ptUser=null,ptRef=null;
+const PT0=()=>({u:ptUser,dirty:ptDirty,list:points});
+try{const p=JSON.parse(localStorage.getItem('inujar-points'));if(p&&Array.isArray(p.list)){points=p.list;ptDirty=!!p.dirty;ptUser=p.u||null}}catch(e){}
+function trimPts(L){const by=new Map();for(const p of L)if(p&&p.k&&p.j&&(!by.has(p.k)||by.get(p.k).t>p.t))by.set(p.k,p);let d=0,r=0,n=0;return [...by.values()].sort((a,b)=>b.t-a.t).filter(p=>(p.why?++r<=3:++d<=7)&&(n+=p.j.length)<7e5)}
+function savePts(){try{localStorage.setItem('inujar-points',JSON.stringify(PT0()))}catch(e){}if(ptRef)ptRef.set({list:JSON.stringify(points)}).catch(()=>{})}
+function keep(st,why){if(!st||!(st.accounts||[]).some(a=>num(a.bal)))return;const day=today();if(!why&&points.some(p=>p.k===day))return;
+  points=trimPts([{k:why?'r'+Date.now():day,t:Date.now(),at:st.at||0,of:st.asOf||day,why:why||'',j:JSON.stringify(st)},...points]);ptDirty=true;savePts()}
+const ptWhen=p=>p.at?stampTxt(p.at):nice(p.of);
 const hush=()=>$('#toast').classList.remove('on');
 function toast(msg,undo){$('#tmsg').textContent=msg;$('#undo').hidden=!undo;$('#toast').classList.add('on');clearTimeout(ttimer);ttimer=setTimeout(()=>$('#toast').classList.remove('on'),5000)}
 $('#undo').addEventListener('click',()=>{if(!prev)return;S=prev;prev=null;render();persist();$('#toast').classList.remove('on')});
 
 function sheet(html,onSave){hush();$('#sheet').innerHTML=html+`<p class="err" id="err"></p><div class="btns"><button class="btn" id="s-x">Cancel</button><button class="btn pri" id="s-ok">Save</button></div>`;$('#scrim').classList.add('on');enhance($('#sheet'));
-  $('#s-x').onclick=close;$('#s-ok').onclick=()=>{const e=onSave();if(e){$('#err').textContent=e;return}close()};const f=$('#sheet input:not([type=checkbox]):not([type=hidden])');if(f&&matchMedia('(hover:hover)').matches)f.focus({preventScroll:true})}
+  $('#s-x').onclick=close;$('#s-ok').onclick=()=>{const b=badMoney($('#sheet'));if(b){b.scrollIntoView({block:'center'});b.focus({preventScroll:true});return}saveFail=false;const e=onSave();if(saveFail)hush();if(e||saveFail){$('#err').textContent=e||FULL;return}close()};const f=$('#sheet input:not([type=checkbox]):not([type=hidden])');if(f&&matchMedia('(hover:hover)').matches)f.focus({preventScroll:true})}
 let onClose=null,backTo=null;function close(){if(backTo){const f=backTo;backTo=null;return f()}$('#scrim').classList.remove('on');const f=onClose;onClose=null;if(f)f()}
 $('#scrim').addEventListener('click',e=>{if(e.target.id==='scrim'){backTo=null;close()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#pk').open)close()});
@@ -603,11 +647,13 @@ function addGoal(group){
     commit(s=>{const id='g'+Date.now().toString(36),li=s.buckets.findIndex(b=>b.id==='long');s.buckets.splice(li<0?s.buckets.length:li,0,{id,name:n,target:t,due,group});let an=n,i=2;while(sameName(an,''))an=n+' '+i++;s.accounts.push({id:'a-'+id,name:an,bucket:id,bal:0,upd:today(),note:''})},`${n} added to ${group}`)});
 }
 
+/* A payday within 20 days of this date almost always means the same salary twice. */
+function paidNear(d){const L=(S.log||[]).filter(e=>/^Payday: /.test(e.note||'')&&Math.abs(parseD(e.t)-parseD(d))<=20*864e5);if(!L.length)return null;const t=L.reduce((m,e)=>e.t>m?e.t:m,'');return{t,amt:r2(L.filter(e=>e.t===t).reduce((s,e)=>s+num(e.amt),0))}}
 function payday(){
   const house=S.accounts.find(a=>a.id==='mmf')||S.accounts.find(a=>a.bucket==='house');
   const lines=S.plan.contrib.map(c=>{const a=acct(c.acct),redir=efFull()&&a&&a.bucket==='ef'&&house;return{...c,acct:redir?house.id:c.acct,redir}});
   const opts=sel=>S.accounts.map(a=>`<option value="${esc(a.id)}"${a.id===sel?' selected':''}>${esc(full(a))}</option>`).join('');
-  sheet(`<h3>Log payday</h3>${inSeg(false)}<p class="mute">Tick what actually went in. Nothing is added until you save.</p><label class="f">Date<input id="p-d" type="date" value="${today()}"></label>
+  sheet(`<h3>Log payday</h3>${inSeg(false)}<div class="warnb" id="p-w" role="alert" hidden></div><p class="mute">Tick what actually went in. Nothing is added until you save.</p><label class="f">Date<input id="p-d" type="date" value="${today()}"></label>
   ${lines.map((l,i)=>{const a=acct(l.acct),ef=bk('ef');let hint=l.redir?'Emergency fund is full, so this goes to the house fund.':'';
     if(!l.redir&&a&&a.bucket==='ef'&&ef&&bTotal('ef')+num(l.amt)>=ef.target)hint=`This takes the emergency fund to ${rm(bTotal('ef')+num(l.amt))}. Target reached.`;
     return `<div class="pl"><input type="checkbox" id="p-c${i}" checked aria-label="Include ${esc(l.label)}"><div><b>${esc(l.label)}</b><select id="p-a${i}" aria-label="Account">${opts(l.acct)}</select>${hint?`<p class="hint">${esc(hint)}</p>`:''}</div><input class="amt" id="p-v${i}" inputmode="decimal" value="${num(l.amt).toFixed(2)}" aria-label="Amount"></div>`}).join('')}`,()=>{
@@ -615,6 +661,8 @@ function payday(){
     if(!ops.length)return 'Nothing ticked.';
     commit(s=>{for(const o of ops){const x=s.accounts.find(q=>q.id===o.a);if(!x)continue;x.bal=r2(num(x.bal)+o.v);x.upd=d;(s.log=s.log||[]).push({t:d,a:o.a,k:'add',amt:o.v,bal:x.bal,note:'Payday: '+o.label})}},`Payday logged: ${rm(ops.reduce((s,o)=>s+o.v,0))}`)});
   $('#i-ex').onclick=extra;
+  const chk=()=>{const p=paidNear($('#p-d').value||today()),w=$('#p-w'),ok=$('#s-ok');w.hidden=!p;if(p)w.innerHTML=`<b>You already logged payday</b><span>${rm(p.amt)} on ${esc(nice(p.t))}. Logging again adds it a second time.</span>`;ok.textContent=p?'Log again':'Save';ok.classList.toggle('pri',!p);$('#s-x').classList.toggle('pri',!!p);ok.parentNode.classList.toggle('flip',!!p)};
+  $('#p-d').addEventListener('input',chk);chk();
 }
 const inSeg=x=>`<div class="seg" role="group" aria-label="Type of income"><button type="button" id="i-pd" aria-pressed="${!x}">Payday</button><button type="button" id="i-ex" aria-pressed="${x}">Extra money</button></div>`;
 /* Suggested split: a tenth to spend, then the emergency fund and goals the plan will not cover, soonest first, then the house fund. */
@@ -646,7 +694,7 @@ function extra(){
 
 function checkin(){
   sheet(`<h3>Monthly check-in</h3><p class="mute">Confirm or correct each balance. Saving marks every account as checked today.</p>
-  ${S.accounts.map((a,i)=>`<div class="ci"><span>${esc(full(a))}<small>Updated ${esc(ago(a.upd))}</small></span><input id="c-v${i}" inputmode="decimal" value="${num(a.bal).toFixed(2)}" aria-label="${esc(a.name)} balance"></div>`).join('')}`,()=>{
+  ${S.accounts.map((a,i)=>`<div class="ci"><span>${esc(full(a))}<small>Updated ${esc(ago(a.upd))}</small></span><input id="c-v${i}" data-req inputmode="decimal" value="${num(a.bal).toFixed(2)}" aria-label="${esc(a.name)} balance"></div>`).join('')}`,()=>{
     const d=today(),vals=S.accounts.map((a,i)=>num($('#c-v'+i).value));
     commit(s=>{s.accounts.forEach((x,i)=>{const old=num(x.bal);x.upd=d;if(Math.abs(vals[i]-old)>=0.005){x.bal=r2(vals[i]);(s.log=s.log||[]).push({t:d,a:x.id,k:'set',amt:r2(vals[i]-old),bal:x.bal,note:'Monthly check-in'})}})},'Check-in saved')});
 }
@@ -655,7 +703,7 @@ $('#v-home').addEventListener('click',e=>{if(e.target.closest('[data-left]')){le
 $('#v-home').addEventListener('toggle',e=>{const id=e.target.dataset?.sg;if(id)openSub[e.target.open?'add':'delete'](id)},true);
 $('#payb').addEventListener('click',()=>{if(S)payday()});
 $('#v-plan').addEventListener('toggle',e=>{const id=e.target.dataset?.ge;if(id)openGoal[e.target.open?'add':'delete'](id)},true);
-$('#v-plan').addEventListener('input',e=>{const p=e.target.dataset.p;if(!p)return;const cr=/\.acct$/.test(p)&&e.target.closest('.crow');if(cr)cr.style.setProperty('--c',colOf((acct(e.target.value)||{}).bucket||''));const k=p.split('.');let o=D;for(let i=0;i<k.length-1;i++)o=o[k[i]];o[k[k.length-1]]=e.target.dataset.n?num(e.target.value):e.target.value;planDirty=true;psum();goalHints()});
+$('#v-plan').addEventListener('input',e=>{const p=e.target.dataset.p;if(!p)return;const cr=/\.acct$/.test(p)&&e.target.closest('.crow');if(cr)cr.style.setProperty('--c',colOf((acct(e.target.value)||{}).bucket||''));const k=p.split('.');let o=D;for(let i=0;i<k.length-1;i++)o=o[k[i]];if(!(e.target.inputMode==='decimal'&&moneyErr(e.target.value)))o[k[k.length-1]]=e.target.dataset.n?num(e.target.value):e.target.value;planDirty=true;psum();goalHints()});
 $('#v-plan').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,i=+b.dataset.i;
   if(a==='add-c'){D.plan.contrib.push({label:'New saving',amt:0,acct:S.accounts[0].id});planDirty=true;renderPlan()}
   if(a==='rm-c'){D.plan.contrib.splice(i,1);planDirty=true;renderPlan()}
@@ -668,19 +716,55 @@ $('#v-plan').addEventListener('click',e=>{const b=e.target.closest('[data-act]')
   if(a==='use-g'){const b=D.buckets[i],g=gNeed(b);if(!g||!g.need)return;const delta=g.need-gPlan(b.id),ix=D.plan.contrib.findIndex(c=>{const x=acct(c.acct);return x&&x.bucket===b.id});
     if(ix>=0)D.plan.contrib[ix].amt=Math.max(0,r2(num(D.plan.contrib[ix].amt)+delta));else{const x=S.accounts.find(q=>q.bucket===b.id);if(!x)return;D.plan.contrib.push({label:b.name,amt:r2(delta),acct:x.id})}planDirty=true;renderPlan()}
   if(a==='discard'){planDirty=false;renderPlan();toast('Changes discarded')}
-  if(a==='save-plan'){const d=clone(D);planDirty=false;const gn=new Map();for(const b of d.buckets){const g=canGroup(b)?tidy(b.group||''):'';if(g){const k=g.toLowerCase();if(!gn.has(k))gn.set(k,g);b.group=gn.get(k)}else delete b.group}
+  if(a==='save-plan'){const bad=badMoney($('#v-plan'),true);if(bad){const p=bad.closest('.pane'),dt=bad.closest('details');if(dt)dt.open=true;if(p)$('#'+p.getAttribute('aria-labelledby')).click();setTimeout(()=>{bad.scrollIntoView({block:'center'});bad.focus({preventScroll:true})},p&&!calm()?450:0);return}
+    const keepD=clone(D);saveFail=false;setTimeout(()=>{if(saveFail){D=keepD;planDirty=true;saveFail=false;renderPlan()}});const d=clone(D);planDirty=false;const gn=new Map();for(const b of d.buckets){const g=canGroup(b)?tidy(b.group||''):'';if(g){const k=g.toLowerCase();if(!gn.has(k))gn.set(k,g);b.group=gn.get(k)}else delete b.group}
     commit(s=>{s.plan=d.plan;s.buckets=d.buckets;const ids=new Set(d.buckets.map(b=>b.id));s.accounts=s.accounts.filter(a=>ids.has(a.bucket)||num(a.bal)!==0);
     for(const b of d.buckets)if(b.id!=='long'&&!s.accounts.some(a=>a.bucket===b.id))s.accounts.push({id:'a-'+b.id,name:b.name,bucket:b.id,bal:0,upd:today(),note:''});
     s.plan.contrib=s.plan.contrib.filter(c=>s.accounts.some(a=>a.id===c.acct))},'Plan saved')}});
 
+const vsCard=(t,s,w)=>`<div class="vs"><small>${esc(t)}</small><b class="num">${rm(liqOf(s),0)}</b><small>liquid savings</small><small>${esc(w)}</small></div>`,whenOf=s=>s.at?stampTxt(s.at):nice(s.asOf||today());
+/* Replacing everything always shows both versions first, and saves the current one as a restore point. */
+function swap(d,from){
+  sheet(`<h3>Replace your data?</h3><p class="mute" style="margin:0">Everything in InuJar changes to ${esc(from)}.</p><div class="vsg">${vsCard('Now',S,whenOf(S))}${vsCard('After',d,whenOf(d))}</div><p class="fn">What you have now is kept as a restore point.</p>`,()=>{
+    const was=clone(S);planDirty=false;if(commit(x=>{for(const k of Object.keys(x))delete x[k];Object.assign(x,d)},'Data restored')){keep(was,'Before a restore');backTo=null}});
+  $('#s-ok').textContent='Replace';backTo=openSettings;
+}
+function listPts(){
+  hush();$('#sheet').innerHTML=`<div class="pkh"><h3>Restore points</h3><button class="ib" type="button" id="pt-x" aria-label="Back">${ICO('<path d="M6 6l12 12M18 6 6 18"/>')}</button></div><p class="mute" style="margin:0">Saved before your first change each day. InuJar keeps the last 7.</p><div id="ptl"></div>`;
+  $('#scrim').classList.add('on');$('#sheet').scrollTop=0;backTo=openSettings;$('#pt-x').onclick=close;$('#pt-x').focus({preventScroll:true});paintPts();pullPts();
+}
+function paintPts(){const el=$('#ptl');if(!el)return;const L=points.map(p=>({p,s:parse(p.j)})).filter(q=>q.s);
+  el.innerHTML=L.length?L.map(({p,s})=>`<button type="button" class="ma pt1" data-k="${esc(p.k)}"><span><b>${esc(ptWhen(p))}</b><small>${esc(p.why||'Daily')} · ${s.accounts.length} accounts</small></span><span class="num">${rm(liqOf(s),0)}</span>${I.r}</button>`).join(''):'<p class="empty" style="padding:32px 0">None yet. The first is saved with your next change.</p>';
+  for(const b of el.querySelectorAll('[data-k]'))b.onclick=()=>{const q=L.find(q=>q.p.k===b.dataset.k);if(q){swap(q.s,'how it was on '+ptWhen(q.p));backTo=listPts}}}
+/* Shown instead of the app when the saved data can't be read. Nothing is overwritten until a version is picked. */
+function renderBroken(){
+  document.body.classList.add('brk');const L=points.map(p=>({p,s:parse(p.j)})).filter(q=>q.s).slice(0,3),el=$('#v-home');for(const v of ['home','plan','log','ask'])if($('#v-'+v))$('#v-'+v).hidden=v!=='home';
+  el.innerHTML=`<div class="dmg"><h1>We couldn't read your data</h1><p>Nothing has been deleted. Pick a version to carry on.</p>
+  ${canSync()?`<button type="button" class="btn pri" id="dm-c">${meta().uid?'Use my synced copy':'Sign in for my synced copy'}</button>`:''}
+  ${L.length?`<h2>Restore points</h2>${L.map(({p,s})=>`<button type="button" class="ver" data-dk="${esc(p.k)}"><b>${esc(ptWhen(p))}</b><span class="num">${rm(liqOf(s),0)}</span><small>liquid savings</small></button>`).join('')}`:''}
+  <h2>Paste a backup</h2><textarea id="dm-t" rows="3" aria-label="Your copied data" placeholder="Paste your copied data here"></textarea><button type="button" class="btn" id="dm-r">Restore</button>
+  <p class="ferr" id="dm-e" role="alert"></p><div class="dmq"><button type="button" class="btn" id="dm-d">Copy damaged file</button><button type="button" class="btn" id="dm-z">Start from zero</button></div></div>`;
+  const say=t=>{$('#dm-e').textContent=t};
+  for(const b of el.querySelectorAll('[data-dk]'))b.onclick=()=>heal(L.find(q=>q.p.k===b.dataset.dk).s);
+  $('#dm-r').onclick=()=>{const d=parse($('#dm-t').value.trim());d?heal(d):say('That copy is incomplete or not from InuJar.')};
+  $('#dm-d').onclick=()=>navigator.clipboard.writeText(broken).then(()=>say('Copied.'),()=>{$('#dm-t').value=broken;say('Copy the text from the box.')});
+  let sure=false;$('#dm-z').onclick=e=>{if(!sure){sure=true;e.target.textContent='Tap again to confirm';return}heal(blank(),null,true)};
+  if($('#dm-c')){loadFb().catch(()=>{});$('#dm-c').onclick=async e=>{const b=e.currentTarget;say('');if(!fb)return say('You need to be online for this. Try again in a moment.');b.disabled=true;
+    try{if(!user){const p=new fb.m.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});await fb.m.signInWithPopup(fb.auth,p)}
+      const q=await fb.m.getDoc(fb.m.doc(fb.db,'users',user.uid)),d=q.exists()?parse(q.data().data):null;if(d)return heal(d,q.data().rev);say('No usable copy in your account.')}catch(x){say('Could not reach your account. Check your connection and try again.')}b.disabled=false}}
+}
+function heal(d,rev,zero){try{localStorage.setItem('eye-ledger-bad',broken)}catch(e){}if(!store(d))return;broken=null;S=d;prev=null;document.body.classList.remove('brk');
+  if(rev!=null)setMeta({uid:user.uid,last:user.uid,rev,dirty:false});else if(zero)setMeta({uid:null,last:null,rev:0,dirty:false});else if(meta().uid)setMeta({dirty:true});
+  render();paintSync();pwa();toast(zero?'Starting fresh':'Your data is back');if(user)syncNow()}
 function openSettings(){hush();backTo=null;
   const has=S&&S.accounts.some(a=>num(a.bal));
   $('#sheet').innerHTML=`<div class="pkh"><h3 id="sett">Settings</h3><button class="ib" type="button" data-set="x" aria-label="Close">${ICO('<path d="M6 6l12 12M18 6 6 18"/>')}</button></div>
-  ${canSync()?'<section class="st" id="accs"></section>':''}<section class="st"><h4>Appearance</h4><p>Auto follows your phone.</p><div class="seg" role="group" aria-label="Appearance">${[['auto','Auto'],['light','Light'],['dark','Dark']].map(([k,l])=>`<button type="button" data-mode-set="${k}" aria-pressed="${themeMode===k}">${l}</button>`).join('')}</div></section>
+  ${canSync()?'<section class="st" id="accs"></section>':''}<section class="st"><h4>Status</h4><dl class="wh" id="when"></dl></section><section class="st"><h4>Appearance</h4><p>Auto follows your phone.</p><div class="seg" role="group" aria-label="Appearance">${[['auto','Auto'],['light','Light'],['dark','Dark']].map(([k,l])=>`<button type="button" data-mode-set="${k}" aria-pressed="${themeMode===k}">${l}</button>`).join('')}</div></section>
   <section class="st"><h4>Backup</h4><p>${mode==='local'&&meta().uid?'Your account keeps your data safe. A copy in a locked note is still a good spare.':mode==='local'?'Your data is only on this device. Copy it once a month and keep it in a locked note.':'Copy your data to keep it safe or move it to another device.'}</p><button type="button" class="btn" data-set="exp"${has?'':' disabled'}>Copy my data</button>
-  <label class="f" for="impt">Restore from a copy</label><textarea id="impt" rows="3" placeholder="Paste your copied data here"></textarea><button type="button" class="btn" data-set="imp">Restore</button><p style="margin-top:8px">Restoring replaces everything in InuJar.</p></section>
+  <label class="f" for="impt">Restore from a copy</label><textarea id="impt" rows="3" placeholder="Paste your copied data here"></textarea><button type="button" class="btn" data-set="imp">Restore</button></section>
+  <section class="st sv"><div><h4>Restore points</h4><p>${points.length?`${points.length} saved. Go back to an earlier day.`:'Saved before your first change each day.'}</p></div><button type="button" class="btn" data-set="pts">View</button></section>
   ${mode==='local'?`<section class="st sv"><div><h4>App version ${VER}</h4><p>Updates when you reopen the app.</p></div><button type="button" class="btn" data-set="upd">Check now</button></section>`:''}`;
-  paintAcc();if(canSync())loadFb().catch(()=>{}).finally(paintAcc);
+  paintWhen();paintAcc();if(canSync())loadFb().catch(()=>{}).finally(paintAcc);
   $('#scrim').classList.add('on');$('#sheet').scrollTop=0;$('#sheet [data-set=x]').focus({preventScroll:true});
 }
 $('#setb').addEventListener('click',openSettings);$('#sheet').addEventListener('input',()=>{const e=$('#err');if(e)e.textContent=''});
@@ -689,7 +773,8 @@ $('#sheet').addEventListener('click',e=>{
   const b=e.target.closest('[data-set]');if(!b)return;const a=b.dataset.set;
   if(a==='x'){close();$('#setb').focus({preventScroll:true})}
   if(a==='exp'){const t=JSON.stringify(S),ok=()=>{try{localStorage.setItem('eye-ledger-bk',today())}catch(x){}toast('Data copied');renderHome()};navigator.clipboard.writeText(t).then(ok,()=>{const q=$('#impt');q.value=t;q.focus();q.select();toast('Copy the text in the box')})}
-  if(a==='imp'){const raw=$('#impt').value.trim();if(!raw)return toast('Paste your copied data first');let d;try{d=JSON.parse(raw)}catch(x){return toast('That is not valid InuJar data')}if(!d||!Array.isArray(d.accounts)||!Array.isArray(d.buckets)||!d.plan)return toast('That is not valid InuJar data');planDirty=false;commit(x=>{for(const k of Object.keys(x))delete x[k];Object.assign(x,d)},'Data restored');close()}
+  if(a==='imp'){const raw=$('#impt').value.trim();if(!raw)return toast('Paste your copied data first');const d=parse(raw);if(!d){const f=$('#impt');f.setAttribute('aria-invalid','true');if(!f.nextElementSibling.classList.contains('ferr'))f.insertAdjacentHTML('afterend',`<p class="ferr" role="alert">${/^\s*\{/.test(raw)?'This copy is incomplete. Copy it again and paste all of it.':'That is not InuJar data.'} Nothing was changed.</p>`);return}return swap(d,'the copy you pasted')}
+  if(a==='pts')return listPts();
   if(a==='in')return signIn(b);if(a==='out')return signOff();if(a==='sync'){hold=false;close();return syncNow(true)}
   if(a==='upd'){b.disabled=true;checkUpdate(true).finally(()=>{b.disabled=false})}
 });
@@ -714,7 +799,7 @@ const paint=()=>{const k=Math.min(.3,Math.abs(v)/2400);const gx=w*((1+k)*lift-1)
 const step=t=>{const dt=Math.min(.032,(t-last)/1000||.016);last=t;const [k,c]=drag?[1100,58]:[420,29];for(let i=0;i<4;i++){v+=(k*(tx-x)-c*v)*dt/4;x+=v*dt/4}lift+=((drag?1.08:1)-lift)*Math.min(1,dt*16);
   if(!drag&&Math.abs(v)<3&&Math.abs(tx-x)<.2&&Math.abs(lift-1)<.003){x=tx;v=0;lift=1;raf=0;paint();return}paint();raf=requestAnimationFrame(step)};
 const run=()=>{if(calm()&&!drag){x=tx;v=0;lift=1;paint();return}if(!raf){last=performance.now();raf=requestAnimationFrame(step)}};
-const settle=now=>{const t=curTab();if(now)ind.innerHTML=tabsOn().map(b=>`<span class="tab">${b.innerHTML}</span>`).join('');w=t.offsetWidth;h=t.offsetHeight;tx=t.offsetLeft;if(now){x=tx;v=0;paint()}else run()};
+const settle=now=>{const t=curTab();if(!t||!t.offsetWidth)return;if(now)ind.innerHTML=tabsOn().map(b=>`<span class="tab">${b.innerHTML}</span>`).join('');w=t.offsetWidth;h=t.offsetHeight;tx=t.offsetLeft;if(now){x=tx;v=0;paint()}else run()};
 const near=c=>tabsOn().reduce((a,b)=>Math.abs(b.offsetLeft+b.offsetWidth/2-c)<Math.abs(a.offsetLeft+a.offsetWidth/2-c)?b:a);
 const hot=t=>{for(const b of tabsOn())for(const q of [b,twin(b)])q?.classList.toggle('hot',b===t)};
 tg.addEventListener('click',e=>{const t=e.target.closest('.tab');if(t){goTab(t);settle()}});
@@ -761,7 +846,7 @@ function loadFb(){return fbP||(fbP=import('./fb.js').then(m=>{
   const app=m.initializeApp(FB),auth=m.initializeAuth(app,{persistence:[m.indexedDBLocalPersistence,m.browserLocalPersistence],popupRedirectResolver:m.browserPopupRedirectResolver}),db=m.getFirestore(app);
   return new Promise(ok=>m.onAuthStateChanged(auth,u=>{user=u;fb={m,auth,db};ok(fb);paintAcc();paintSync();if(u)syncNow()}))}).catch(e=>{fbP=null;throw e}))}
 function paintAcc(){const el=$('#accs');if(!el)return;const m=meta();
-  el.innerHTML=user?`<h4>Account</h4><p>${esc(user.email||'Signed in with Google')}<br>${m.dirty?'Changes waiting to sync.':'Synced to your account.'}</p><div class="btns"><button type="button" class="btn" data-set="out">Sign out</button><button type="button" class="btn" data-set="sync">Sync now</button></div>`
+  el.innerHTML=user?`<h4>Account</h4><p>${esc(user.email||'Signed in with Google')}${m.dirty?'<br>Changes waiting to sync.':''}</p><div class="btns"><button type="button" class="btn" data-set="out">Sign out</button><button type="button" class="btn" data-set="sync">Sync now</button></div>`
   :`<h4>Account</h4><p>Sign in to keep your data safe and open it on any device.</p><button type="button" class="btn pri" data-set="in" style="width:100%"${fb?'':' disabled'}>${fb?'Continue with Google':fbP?'Loading':'You are offline'}</button>`}
 async function signIn(b){if(!fb)return;b.disabled=true;
   try{const p=new fb.m.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});await fb.m.signInWithPopup(fb.auth,p);hold=false;close();toast('Signed in');syncNow(true)}
@@ -774,9 +859,14 @@ function choose(title,text,a,b){return new Promise(ok=>{hush();
   onClose=()=>ok(null);$('#scrim').classList.add('on');$('#sheet').scrollTop=0;
   for(const q of document.querySelectorAll('#sheet [data-k]'))q.onclick=()=>{const k=q.dataset.k||null;onClose=null;close();ok(k)}})}
 const card=(t,s)=>[t,rm(liqOf(s),0)+' liquid',`Last change ${nice(s.asOf||today())}`];
-function take(json,rev){S=JSON.parse(json);prev=null;try{localStorage.setItem('eye-ledger',json)}catch(e){}setMeta({uid:user.uid,last:user.uid,rev,dirty:false});render()}
+async function pullPts(){if(!user||!fb)return;try{const q=await fb.m.getDoc(fb.m.doc(fb.db,'users',user.uid,'points','all'));if(q.exists()){points=trimPts([...points,...JSON.parse(q.data().list)]);savePts();paintPts()}}catch(e){}}
+function take(json,rev){if(S&&hasData(S)&&json!==JSON.stringify(S)&&meta().dirty)keep(S,'Before a sync');S=parse(json);prev=null;try{localStorage.setItem('eye-ledger',json)}catch(e){}setMeta({uid:user.uid,last:user.uid,rev,dirty:false});render()}
 async function push(ref,rev){const g=gen,data=JSON.stringify(S),{m,db}=fb;
-  await m.runTransaction(db,async t=>{const s=await t.get(ref),r=s.exists()?s.data().rev:0;if(r!==rev)throw{code:'moved'};t.set(ref,{data,rev:rev+1,at:m.serverTimestamp()})});
+  if(ptUser&&ptUser!==user.uid){points=[];ptDirty=false}ptUser=user.uid;let mp=null;const pr=m.doc(db,'users',user.uid,'points','all'),pd=ptDirty;
+  await m.runTransaction(db,async t=>{const s=await t.get(ref),r=s.exists()?s.data().rev:0;if(r!==rev)throw{code:'moved'};
+    if(pd){const q=await t.get(pr);let o=[];try{o=q.exists()?JSON.parse(q.data().list):[]}catch(e){}mp=trimPts([...points,...o])}
+    t.set(ref,{data,rev:rev+1,at:m.serverTimestamp()});if(mp)t.set(pr,{list:JSON.stringify(mp),at:m.serverTimestamp()})});
+  if(mp){points=trimPts([...mp,...points]);ptDirty=false}savePts();
   setMeta({uid:user.uid,last:user.uid,rev:rev+1,dirty:gen!==g});if(gen!==g)again=true}
 async function syncNow(first){
   if(!user||!S||hold||!navigator.onLine)return paintSync();if(running){again=true;return}running=true;again=false;
@@ -784,7 +874,8 @@ async function syncNow(first){
     const u=user.uid,ref=fb.m.doc(fb.db,'users',u),snap=await fb.m.getDoc(ref);if(!user||user.uid!==u)return;
     const R=snap.exists()?snap.data():null,M=meta(),known=(M.uid||M.last)===u,mine=known?!!M.dirty:hasData(S);
     if(known&&!M.uid)setMeta({uid:u});
-    if(!R){
+    if(R&&!parse(R.data))await push(ref,R.rev);
+    else if(!R){
       if(!known&&M.last&&hasData(S)){if(isBusy()){again='wait';return}
         const k=await choose('Use this data?','Someone else was signed in on this device. Their data is still here.',card('Add it to my account',S),['Start fresh','RM0','Clears it from this device']);
         if(!k){hold=true;return}if(k==='theirs'){S=blank();prev=null;try{localStorage.setItem('eye-ledger',JSON.stringify(S))}catch(e){}render()}}
@@ -793,24 +884,25 @@ async function syncNow(first){
     else if(R.data===JSON.stringify(S))setMeta({uid:u,last:u,rev:R.rev,dirty:false});
     else if(isBusy())again='wait';
     else if(!mine){take(R.data,R.rev);if(first)toast('Your data is here')}
-    else{const k=await choose('Which one is right?','This device and your account hold different data. The one you pick replaces the other.',card('This device',S),card('My account',JSON.parse(R.data)));
+    else{const k=await choose('Which one is right?','This device and your account hold different data. The one you pick replaces the other.',card('This device',S),card('My account',parse(R.data)));
       if(!k){hold=true;return}if(k==='mine')await push(ref,R.rev);else take(R.data,R.rev)}
+    if(again!=='wait')stamp();
   }catch(e){const c=(e&&e.code)||'';if(c==='moved')again=true;else if(c!=='unavailable'&&navigator.onLine){running=false;setSync('Sync error. Saved here','bad');return}}
-  finally{const w=again;again=false;running=false;if(hold)paintSync();if(w){clearTimeout(syncT);syncT=setTimeout(syncNow,w==='wait'?3000:300)}}
+  finally{const w=again;again=false;running=false;if(hold)paintSync();if(w){clearTimeout(syncT);syncT=setTimeout(syncNow,w==='wait'?(planDirty?20000:3000):300)}}
   paintSync();paintAcc();
 }
 function wake(){if(!canSync()||document.visibilityState!=='visible')return;if(user)syncNow();else if(meta().uid)loadFb().catch(()=>paintSync())}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){hold=false;wake()}});addEventListener('online',wake);addEventListener('offline',()=>{if(canSync())paintSync()});setInterval(wake,60000);
-addEventListener('storage',e=>{if(mode==='local'&&e.key==='eye-ledger'&&e.newValue&&!isBusy()){try{S=JSON.parse(e.newValue);prev=null;render();paintSync()}catch(x){}}});
+addEventListener('storage',e=>{if(mode==='local'&&e.key==='eye-ledger'&&e.newValue&&!isBusy()){const n=parse(e.newValue);if(n){S=n;prev=null;if(broken){broken=null;document.body.classList.remove('brk')}render();paintSync()}}});
 
-const VER=19;
+const VER=20;
 /* Updates: compare with version.json when the app opens or comes back. Refresh by itself unless something is being edited. */
 async function checkUpdate(ask){
   if(mode!=='local'||!/^http/.test(location.protocol))return;
   let v=0;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;v=Number((await r.json()).v)||0}catch(e){if(ask)toast('Could not check. Are you online?');return}
   if(v<=VER){$('#upd').hidden=true;if(ask)toast('You have the latest version');return}
   let tried='';try{tried=sessionStorage.getItem('inujar-tried')}catch(e){}
-  const busy=isBusy();
+  const busy=$('#scrim').classList.contains('on')||$('#pk').open;
   if(ask||(!busy&&tried!==String(v)))return refresh(v);
   $('#upd').hidden=false;$('#updgo').onclick=()=>refresh(v);
 }
@@ -830,9 +922,9 @@ function pwa(){
 setTimeout(()=>{if(mode==='loading')setSync('Still connecting','bad')},10000);
 (async()=>{
   let db=null;try{db=window.claude?await claude.use('db'):null}catch(e){}
-  if(!db){mode='local';try{const j=localStorage.getItem('eye-ledger');S=j?JSON.parse(j):null}catch(e){}if(!S)S=blank();paintSync();try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}render();pwa();wake();return}
-  ref=db.doc('fin/state');
-  ref.onSnapshot(s=>{mode='live';S=s.exists?clone(s.data()):null;if(!s.metadata.fromCache&&!s.metadata.hasPendingWrites)setSync('Synced','ok');render()},e=>{mode='err';setSync('Sync error ('+e.code+')','bad');render()});
+  if(!db){mode='local';let j=null;try{j=localStorage.getItem('eye-ledger')}catch(e){}if(j){S=parse(j);if(!S)broken=j}else{S=blank();if(meta().uid)setMeta({rev:-1,dirty:false})}paintSync();const dr=!broken&&loadDraft();try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}render();if(dr){renderPlan();toast('Your unsaved plan changes are still here')}if(!broken)pwa();wake();return}
+  ref=db.doc('fin/state');ptRef=db.doc('fin/points');try{ptRef.onSnapshot(q=>{if(!q.exists)return;try{points=trimPts([...points,...JSON.parse(q.data().list)]);paintPts()}catch(e){}},()=>{})}catch(e){}
+  ref.onSnapshot(s=>{mode='live';S=s.exists?clone(s.data()):null;if(!s.metadata.fromCache&&!s.metadata.hasPendingWrites){stamp();setSync('Synced','ok')}render()},e=>{mode='err';setSync('Sync error ('+e.code+')','bad');render()});
 })();
 (async()=>{try{sample=window.claude?await claude.use('sample'):null}catch(e){}if(sample)$('#t-ask').hidden=false})();
 }
